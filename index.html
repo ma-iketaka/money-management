@@ -78,7 +78,7 @@ h2{font-size:16px;margin-bottom:2px}
 .n,.p{line-height:1.25}.p{font-size:16px}
 #has p{margin:6px 0 0;line-height:1.35}
 #bk{margin-top:12px;padding-top:10px}#bk p{margin:0 0 6px;font-size:13px;color:var(--sub)}#bk p:last-child{margin:4px 0 0}
-#bk .btn{min-height:44px;padding-block:6px}
+#bk .hd{margin-bottom:4px}#bk .hd .btn{padding-inline:10px}
 #inst{padding:10px 12px;margin-bottom:12px;font-size:15px}#empty{padding:8px 0}#empty strong{font-size:19px}#empty p{margin:4px 0}
 #msg{margin-bottom:8px;padding:6px 12px}
 #add{min-height:48px;padding-block:6px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -122,7 +122,7 @@ body:has(#add[hidden]) #toast{bottom:calc(12px + env(safe-area-inset-bottom,0px)
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。カード番号やパスワードは登録しないでください。</small></p></section>
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
-<section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
+<section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
 <button class="btn main" id="add" disabled hidden>サブスクを登録</button>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
