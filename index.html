@@ -107,6 +107,8 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 .sm[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 dialog{overscroll-behavior:contain}html:has(dialog[open]){overflow:hidden}
 h2:focus{outline:none}
+body:has(#add[hidden]){padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+body:has(#add[hidden]) #toast{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
@@ -116,7 +118,7 @@ h2:focus{outline:none}
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
-<button class="btn main" id="add" disabled>サブスクを登録</button>
+<button class="btn main" id="add" disabled hidden>サブスクを登録</button>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
 <div id="i1"><label for="file">ファイルを選ぶ</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
 <label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
@@ -179,7 +181,7 @@ function draw(){
   const tr=r.filter(s=>s.tr);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('lh').textContent=em?'押して編集':tr.length?'期限が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
-  $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;
+  $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;$('add').hidden=!em&&!!r.length;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
     return `<li><${em?'button':'div'} class="row" data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':'',esc(({その他:'その他の払い方'})[payOf(s)]||payOf(s))].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></${em?'button':'div'}></li>`}).join('');
 }
@@ -274,7 +276,7 @@ $('ccl').onclick=()=>$('cdlg').close();
 $('clist').onclick=e=>{const a=e.target.closest('a');if(!a)return;const l=plans(),k=seen(),n={};for(const x of l)if(k[x.k])n[x.k]=k[x.k];
   const x=l.find(x=>x.k===a.dataset.k);if(x)n[x.k]=psig(x);try{store?.setItem(CK,JSON.stringify(n))}catch{}setTimeout(cdraw,300)};
 document.addEventListener('visibilitychange',()=>document.hidden||draw());
-const load=()=>{try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').disabled=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
+const load=()=>{try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load()});
 // 「競馬」を作る前に「その他」で登録した競馬のサービスを、一度だけ移す
