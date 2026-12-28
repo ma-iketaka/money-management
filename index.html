@@ -87,12 +87,17 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 .seg{gap:6px}.seg label{height:44px;font-size:15px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .act{margin-top:12px}.act .btn,#del{min-height:44px;padding-block:6px}#del{margin-top:4px}#go{padding:10px 0 0}#err{margin-top:8px}
+#sug{display:flex;align-items:center;gap:6px;height:44px;margin-top:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#sug::-webkit-scrollbar{display:none}
+#sug button{flex:none;height:38px;padding:0 12px;border:1px solid var(--sub);border-radius:19px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+#sug :focus-visible{outline-offset:-3px}
+.tr{color:var(--claret);font-weight:700}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section id="has" hidden><h2>更新日が近い順</h2><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。</small></p></section>
+<section id="has" hidden><h2 id="lh">更新日が近い順</h2><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。</small></p></section>
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。</p></section>
 <section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
@@ -105,13 +110,13 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 <div id="toast" role="status" hidden><span id="tt"></span><button class="btn" id="undo">元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt">サブスクを登録</h2>
-<label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off">
+<label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off"><div id="sug" role="group" aria-label="サービス名の候補"></div>
 <div class="pair"><div><label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
 </div><fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset></div>
 <div class="pair"><div><label for="date">次の更新日</label><input type="date" id="date">
 </div><div><label for="cat">カテゴリ</label><select id="cat"></select></div></div>
 <label for="memo">メモ <small>(任意。カード番号やパスワードは書かない)</small></label><textarea id="memo" maxlength="500"></textarea>
-<label for="url">解約ページのリンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
+<div class="pair"><div><label for="trial">体験の終了日 <small>(任意)</small></label><input type="date" id="trial"></div><div><label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a></div></div>
 <p id="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
 <button type="button" class="btn" id="del" hidden>この登録を削除</button>
@@ -128,17 +133,31 @@ const addM=(d,n)=>{const last=new Date(d.getFullYear(),d.getMonth()+n+1,0).getDa
 const next=(s,cy)=>{const a=parse(s),t=today();let n=0;if(a<t)n=Math.max(0,Math.floor(((t.getFullYear()-a.getFullYear())*12+t.getMonth()-a.getMonth())/cy)*cy);let d=addM(a,n);while(d<t)d=addM(a,n+=cy);return d};
 const ok=s=>s&&typeof s.name==='string'&&Number.isFinite(s.price)&&(s.cycle===1||s.cycle===12)&&/^\d{4}-\d\d-\d\d$/.test(s.date);
 const CATS=['動画','音楽','ゲーム','本・ニュース','仕事・学習','クラウド保存','生活','その他'],KEY='subsc.v1';$('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+// 候補:名前、カテゴリ、読み・別名(検索用)。料金は変わりやすいので入れない
+const SV=[['Netflix',0,'ねっとふりっくす ネトフリ'],['Amazonプライム',0,'あまぞんぷらいむ アマプラ prime'],['YouTube Premium',0,'ゆーちゅーぶ ようつべ プレミアム'],['Spotify',1,'すぽてぃふぁい'],['iCloud+',5,'あいくらうど apple アップル'],['Apple Music',1,'あっぷるみゅーじっく'],['ChatGPT',4,'ちゃっとじーぴーてぃー openai'],['Claude',4,'くろーど anthropic'],['Disney+',0,'でぃずにーぷらす'],['U-NEXT',0,'ゆーねくすと unext'],['Hulu',0,'ふーるー'],['ABEMAプレミアム',0,'あべま'],['DAZN',0,'だぞーん'],['dアニメストア',0,'でぃーあにめ'],['DMM TV',0,'でぃーえむえむ'],['FODプレミアム',0,'ふじてれび'],['Lemino',0,'れみの'],['TELASA',0,'てらさ'],['WOWOW',0,'わうわう'],['Apple TV',0,'あっぷるてぃーびー'],['ニコニコプレミアム',0,'niconico'],['LINE LYPプレミアム',6,'らいん yahoo ヤフー'],['LINE MUSIC',1,'らいんみゅーじっく'],['Amazon Music Unlimited',1,'あまぞんみゅーじっく'],['YouTube Music Premium',1,'ゆーちゅーぶみゅーじっく'],['AWA',1,'あわ'],['Nintendo Switch Online',2,'にんてんどー 任天堂 スイッチ'],['PlayStation Plus',2,'ぷれいすてーしょん プレステ psplus'],['Xbox Game Pass',2,'えっくすぼっくす ゲームパス'],['Apple Arcade',2,'あっぷるあーけーど'],['Discord Nitro',2,'でぃすこーど'],['Kindle Unlimited',3,'きんどる あんりみてっど'],['Audible',3,'おーでぃぶる'],['dマガジン',3,'でぃーまがじん'],['楽天マガジン',3,'らくてんまがじん'],['コミックシーモア',3,'cmoa'],['日経電子版',3,'にっけいでんしばん 日本経済新聞'],['朝日新聞デジタル',3,'あさひしんぶん'],['NewsPicks',3,'にゅーずぴっくす'],['note',3,'のーと'],['Microsoft 365',4,'まいくろそふと office オフィス'],['Adobe Creative Cloud',4,'あどび フォトショップ'],['Canva',4,'きゃんば'],['Notion',4,'のーしょん'],['Google AI Pro',4,'ぐーぐる gemini ジェミニ'],['GitHub Copilot',4,'ぎっとはぶ'],['スタディサプリ',4,'すたさぷ'],['Duolingo',4,'でゅおりんご'],['Google One',5,'ぐーぐるわん'],['Dropbox',5,'どろっぷぼっくす'],['Strava',6,'すとらば'],['chocoZAP',6,'ちょこざっぷ'],['クックパッド',6,'cookpad'],['マネーフォワード ME',6,'まねーふぉわーど'],['netkeiba',7,'ねっとけいば 競馬']];
+// 大文字小文字、全角半角、ひらがなカタカナ、空白の違いを無視して探す
+const nz=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・\-]/g,'');
+const SK=SV.map(v=>[nz(v[0]),...v[2].split(' ').map(nz)]);
+const sug=()=>{const q=nz($('name').value),h=[];
+  SV.forEach((v,i)=>{const k=SK[i];if(!q)i<12&&h.push([0,i]);else if(k.some(x=>x.startsWith(q)))h.push([0,i]);else if(k.some(x=>x.includes(q)))h.push([1,i])});
+  h.sort((a,b)=>a[0]-b[0]);
+  $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
+  $('sug').scrollLeft=0;$('sug').hidden=false};
+let auto=false;
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const toast=(t,u)=>{clearTimeout(tm);gone=u||null;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>{$('toast').hidden=true;gone=null},u?7000:3500)};
 function draw(){
   if(!ready)return;
-  const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)})).sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
+  const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)}));
+  const td=iso(t);for(const s of r)if(s.trial&&s.trial>=td){s.tr=true;s.nx=parse(s.trial)}
+  r.sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
+  const tr=r.filter(s=>s.tr);$('lh').textContent=tr.length?'更新日・体験終了日が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
-    return `<li><button data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n">${esc(s.name)}<small>${y!==t.getFullYear()?y+'年・':''}${esc(s.cat||'その他')}</small></span><span class="p">${yen(s.price)}<small>${s.cycle===12?'年払い':'月払い'}</small></span></button></li>`}).join('');
+    return `<li><button data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n">${esc(s.name)}<small>${s.tr?'<span class="tr">無料体験の終了</span>・':''}${y!==t.getFullYear()?y+'年・':''}${esc(s.cat||'その他')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></button></li>`}).join('');
 }
 const read=()=>{const v=JSON.parse(store.getItem(KEY)||'{"items":[]}');if(!Array.isArray(v.items)||!v.items.every(ok))throw Error('data');return v.items};
 const write=n=>{if(store)store.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
@@ -149,12 +168,17 @@ const golink=()=>{const u=link($('url').value);$('go').hidden=!u;if(u)$('go').hr
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function open(s,v){
   edit=s?s.id:null;shown=s?iso(next(s.date,s.cycle)):'';
-  v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',memo:s.memo||'',url:s.url||''}:{name:'',price:'',cy:1,date:'',cat:'その他',memo:'',url:''});
-  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('memo').value=v.memo;$('url').value=v.url;golink();
+  v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',memo:s.memo||'',url:s.url||'',trial:s.trial||''}:{name:'',price:'',cy:1,date:'',cat:'その他',memo:'',url:'',trial:''});
+  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('memo').value=v.memo;$('url').value=v.url;$('trial').value=v.trial;auto=false;golink();s?$('sug').hidden=true:sug();
   $('dt').textContent=s?'登録内容を編集':'サブスクを登録';$('del').hidden=!s;$('err').hidden=true;$('toast').hidden=true;
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
-const vals=()=>({name:$('name').value,price:$('price').value,cy:$('cyY').checked?12:1,date:$('date').value,cat:$('cat').value,memo:$('memo').value,url:$('url').value});
+const vals=()=>({name:$('name').value,price:$('price').value,cy:$('cyY').checked?12:1,date:$('date').value,cat:$('cat').value,memo:$('memo').value,url:$('url').value,trial:$('trial').value});
+$('name').oninput=sug;
+$('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=SV[b.dataset.i];$('name').value=v[0];$('cat').value=CATS[v[1]];sug();$('price').focus()};
+// 更新日が空なら、体験の終了日を最初の更新日として入れておく(あとで直せる)
+$('date').oninput=()=>{auto=false};
+$('trial').oninput=()=>{if(!$('date').value||auto){$('date').value=$('trial').value;auto=!!$('trial').value}};
 const fail=(t,el)=>{$('err').textContent=t;$('err').hidden=false;el&&el.focus()};
 $('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();
 $('list').onclick=e=>{const b=e.target.closest('button'),s=b&&items.find(x=>x.id===b.dataset.id);if(s)open(s)};
@@ -164,9 +188,10 @@ $('f').onsubmit=e=>{e.preventDefault();
   if(!/^\d{1,8}$/.test(p))return fail('料金は数字で入れてください(例 990)。',$('price'));
   if(!/^\d{4}-\d\d-\d\d$/.test(v.date))return fail('次の更新日を選んでください。',$('date'));
   const u=link(v.url);if(u===null)return fail('リンクは https:// で始まる形で入れてください。',$('url'));
+  if($('trial').validity.badInput)return fail('無料体験の終了日を正しく選んでください。',$('trial'));
   const old=items.find(x=>x.id===edit);
   $('save').disabled=true;
-  try{put({id:edit||id(),name,price:+p,cycle:v.cy,date:old&&v.date===shown?old.date:v.date,cat:v.cat,memo:v.memo.trim(),url:u});$('dlg').close();toast(old?'変更を保存しました':'登録しました')}
+  try{put({id:edit||id(),name,price:+p,cycle:v.cy,date:old&&v.date===shown?old.date:v.date,cat:v.cat,memo:v.memo.trim(),url:u,trial:v.trial});$('dlg').close();toast(old?'変更を保存しました':'登録しました')}
   catch{fail('この端末に保存できませんでした。もう一度押してください。')}
   $('save').disabled=false};
 $('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
@@ -184,9 +209,10 @@ $('exp').onclick=async()=>{
   if(phone&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});mark();return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);mark()};
 // 読み込む内容は1件ずつ確かめ、使えないものは除く
+const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&iso(parse(t))===t;
 const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
   if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
-  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':''}};
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:''}};
 let got=[];
 const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 function check(t){
