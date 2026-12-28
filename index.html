@@ -92,13 +92,20 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 #sug button{flex:none;height:38px;padding:0 12px;border:1px solid var(--sub);border-radius:19px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 #sug :focus-visible{outline-offset:-3px}
 .tr{color:var(--claret);font-weight:700}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h2{margin:0}
+.sm{min-height:40px;padding:4px 12px;font-size:14px;flex:none}
+#clist{list-style:none;margin:4px 0 0;padding:0}
+#clist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid var(--line);line-height:1.25;overflow-wrap:anywhere}
+#clist small{display:block}
+#clist a{display:grid;place-items:center;text-decoration:none}
+#cdlg p{margin:6px 0 0;font-size:14px}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section id="has" hidden><h2 id="lh">更新日が近い順</h2><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。</small></p></section>
-<section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。</p></section>
+<section id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="cal">カレンダーに登録</button></div><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。カード番号やパスワードは登録しないでください。</small></p></section>
+<section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
 <button class="btn main" id="add" disabled>サブスクを登録</button>
@@ -107,15 +114,18 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 <label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
 <div id="i2" hidden><p id="isum"></p><ul id="ilist"></ul><button class="btn main wide" id="iadd">今の登録に追加する</button><button class="btn wide" id="irep">今の登録を消して入れ替える</button></div>
 <p id="ierr" class="err" role="alert" hidden></p><button class="btn wide" id="icl">やめる</button></dialog>
+<dialog id="cdlg" aria-labelledby="ct"><h2 id="ct">Googleカレンダーに登録</h2>
+<p>「追加」を押すとGoogleカレンダーの画面が開きます。内容を見て保存してください。お知らせの時期は、その画面で変えられます。</p>
+<ul id="clist"></ul><button class="btn wide" id="ccl">閉じる</button></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button class="btn" id="undo">元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt">サブスクを登録</h2>
-<label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off"><div id="sug" role="group" aria-label="サービス名の候補"></div>
+<label for="name">サービス名</label><input id="name" name="service" lang="ja" inputmode="text" maxlength="60" autocomplete="off"><div id="sug" role="group" aria-label="サービス名の候補"></div>
 <div class="pair"><div><label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
 </div><fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset></div>
 <div class="pair"><div><label for="date">次の更新日</label><input type="date" id="date">
 </div><div><label for="cat">カテゴリ</label><select id="cat"></select></div></div>
-<label for="memo">メモ <small>(任意。カード番号やパスワードは書かない)</small></label><textarea id="memo" maxlength="500"></textarea>
+<label for="memo">メモ <small>(任意)</small></label><textarea id="memo" name="memo" lang="ja" inputmode="text" autocomplete="off" maxlength="500"></textarea>
 <div class="pair"><div><label for="trial">体験の終了日 <small>(任意)</small></label><input type="date" id="trial"></div><div><label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a></div></div>
 <p id="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
@@ -152,7 +162,7 @@ function draw(){
   const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)}));
   const td=iso(t);for(const s of r)if(s.trial&&s.trial>=td){s.tr=true;s.nx=parse(s.trial)}
   r.sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
-  const tr=r.filter(s=>s.tr);$('lh').textContent=tr.length?'更新日・体験終了日が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
+  const tr=r.filter(s=>s.tr);$('lh').textContent=tr.length?'期限が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;
@@ -230,6 +240,24 @@ $('chk').onclick=()=>check($('txt').value);
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
 const take=rep=>{try{const old=now(),ids=new Set(got.map(g=>g.id));write(rep?got:old.filter(x=>!ids.has(x.id)).concat(got));$('idlg').close();toast(got.length+'件を読み込みました',{all:old})}catch{ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
+// ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
+const CK='subsc.gcal',seen=()=>{try{return JSON.parse(store?.getItem(CK))||{}}catch{return{}}};
+const ymd=d=>iso(d).replace(/-/g,''),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+// 29〜31日の契約は、その日がない月では月末になるようにする
+const rule=s=>{const d=parse(s.date),g=d.getDate();
+  if(s.cycle===12)return'FREQ=YEARLY'+(d.getMonth()===1&&g===29?';BYMONTH=2;BYMONTHDAY=-1':'');
+  return'FREQ=MONTHLY'+(g===31?';BYMONTHDAY=-1':g>28?';BYMONTHDAY='+[28,29,30].filter(x=>x<=g).join()+';BYSETPOS=-1':'')};
+const gurl=(t,d,s,rr)=>{const q={action:'TEMPLATE',text:t,dates:ymd(d)+'/'+ymd(plus(d,1))};if(s.url)q.details='解約ページ: '+s.url;if(rr)q.recur='RRULE:'+rr;
+  return'https://calendar.google.com/calendar/render?'+Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')};
+const plans=()=>items.flatMap(s=>{const d=next(s.date,s.cycle),o=[{k:s.id,s,d,t:s.name+' 更新 '+yen(s.price),w:s.cycle===12?'から毎年':'から毎月',rr:rule(s)}];
+  if(s.trial&&s.trial>=iso(today()))o.push({k:s.id+'-t',s,d:parse(s.trial),t:s.name+' 無料体験の終了日',w:'の1回だけ'});return o}).sort((a,b)=>a.d-b.d);
+const psig=x=>[x.t,x.w,x.rr?x.s.date:x.s.trial].join('|');
+const cdraw=()=>{const k=seen();$('clist').innerHTML=plans().map(x=>{const o=k[x.k],same=o===psig(x);
+  return`<li><span>${esc(x.t)}<small>${x.d.getFullYear()}/${x.d.getMonth()+1}/${x.d.getDate()}${x.w}</small>${same?'<small>前に「追加」を押しました</small>':o?'<small class="tr">内容が変わりました。前の予定は消してください</small>':''}</span><a class="btn sm ${same?'':'main'}" data-k="${esc(x.k)}" href="${esc(gurl(x.t,x.d,x.s,x.rr))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.t)}を追加">${same?'もう一度':'追加'}</a></li>`}).join('')};
+$('cal').onclick=()=>{cdraw();$('toast').hidden=true;$('cdlg').showModal();$('cdlg').scrollTop=0};
+$('ccl').onclick=()=>$('cdlg').close();
+$('clist').onclick=e=>{const a=e.target.closest('a');if(!a)return;const l=plans(),k=seen(),n={};for(const x of l)if(k[x.k])n[x.k]=k[x.k];
+  const x=l.find(x=>x.k===a.dataset.k);if(x)n[x.k]=psig(x);try{store?.setItem(CK,JSON.stringify(n))}catch{}setTimeout(cdraw,300)};
 document.addEventListener('visibilitychange',()=>document.hidden||draw());
 const load=()=>{try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').disabled=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
