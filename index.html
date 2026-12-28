@@ -99,6 +99,10 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 #clist small{display:block}
 #clist a{display:grid;place-items:center;text-decoration:none}
 #cdlg p{margin:6px 0 0;font-size:14px}
+/* カテゴリの色(0から順に、動画・音楽・ゲーム・本ニュース・仕事学習・クラウド保存・生活・その他) */
+.k0{--k:#c2410c}.k1{--k:#7b3fb5}.k2{--k:#2e7d32}.k3{--k:#7a5a12}.k4{--k:#1f5fbf}.k5{--k:#00737c}.k6{--k:#b0357a}.k7{--k:#666}
+.n[class*=" k"]{border-inline-start:5px solid var(--k);padding-inline-start:8px}
+.kc{display:inline-block;padding:0 6px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:500}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
@@ -124,9 +128,10 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 <div class="pair"><div><label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
 </div><fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset></div>
 <div class="pair"><div><label for="date">次の更新日</label><input type="date" id="date">
-</div><div><label for="cat">カテゴリ</label><select id="cat"></select></div></div>
+</div><div><label for="trial">体験の終了日 <small>(任意)</small></label><input type="date" id="trial"></div></div>
+<div class="pair"><div><label for="cat">カテゴリ</label><select id="cat"></select></div><div><label for="pay">カテゴリ2 <small>(払い方)</small></label><select id="pay"></select></div></div>
 <label for="memo">メモ <small>(任意)</small></label><textarea id="memo" name="memo" lang="ja" inputmode="text" autocomplete="off" maxlength="500"></textarea>
-<div class="pair"><div><label for="trial">体験の終了日 <small>(任意)</small></label><input type="date" id="trial"></div><div><label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a></div></div>
+<label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
 <p id="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
 <button type="button" class="btn" id="del" hidden>この登録を削除</button>
@@ -154,9 +159,13 @@ const sug=()=>{const q=nz($('name').value),h=[];
   $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
   $('sug').scrollLeft=0;$('sug').hidden=false};
 let auto=false;
+const PAYS=['Apple経由','カード払い','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
+// 支払い方法がまだない古い登録は、メモの「Apple経由」とiCloudだけApple経由とみなす
+const payOf=s=>typeof s.pay==='string'?s.pay:/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const toast=(t,u)=>{clearTimeout(tm);gone=u||null;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>{$('toast').hidden=true;gone=null},u?7000:3500)};
+const ki=s=>{const i=CATS.indexOf(s.cat);return i<0?7:i};
 function draw(){
   if(!ready)return;
   const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)}));
@@ -167,7 +176,7 @@ function draw(){
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
-    return `<li><button data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n">${esc(s.name)}<small>${s.tr?'<span class="tr">無料体験の終了</span>・':''}${y!==t.getFullYear()?y+'年・':''}${esc(s.cat||'その他')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></button></li>`}).join('');
+    return `<li><button data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':'',esc(({その他:'その他の払い方'})[payOf(s)]||payOf(s))].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></button></li>`}).join('');
 }
 const read=()=>{const v=JSON.parse(store.getItem(KEY)||'{"items":[]}');if(!Array.isArray(v.items)||!v.items.every(ok))throw Error('data');return v.items};
 const write=n=>{if(store)store.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
@@ -178,12 +187,12 @@ const golink=()=>{const u=link($('url').value);$('go').hidden=!u;if(u)$('go').hr
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function open(s,v){
   edit=s?s.id:null;shown=s?iso(next(s.date,s.cycle)):'';
-  v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',memo:s.memo||'',url:s.url||'',trial:s.trial||''}:{name:'',price:'',cy:1,date:'',cat:'その他',memo:'',url:'',trial:''});
-  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('memo').value=v.memo;$('url').value=v.url;$('trial').value=v.trial;auto=false;golink();s?$('sug').hidden=true:sug();
+  v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',memo:s.memo||'',url:s.url||'',trial:s.trial||'',pay:payOf(s)}:{name:'',price:'',cy:1,date:'',cat:'その他',memo:'',url:'',trial:'',pay:''});
+  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('memo').value=v.memo;$('url').value=v.url;$('trial').value=v.trial;$('pay').value=v.pay;auto=false;golink();s?$('sug').hidden=true:sug();
   $('dt').textContent=s?'登録内容を編集':'サブスクを登録';$('del').hidden=!s;$('err').hidden=true;$('toast').hidden=true;
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
 }
-const vals=()=>({name:$('name').value,price:$('price').value,cy:$('cyY').checked?12:1,date:$('date').value,cat:$('cat').value,memo:$('memo').value,url:$('url').value,trial:$('trial').value});
+const vals=()=>({name:$('name').value,price:$('price').value,cy:$('cyY').checked?12:1,date:$('date').value,cat:$('cat').value,memo:$('memo').value,url:$('url').value,trial:$('trial').value,pay:$('pay').value});
 $('name').oninput=sug;
 $('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=SV[b.dataset.i];$('name').value=v[0];$('cat').value=CATS[v[1]];sug();$('price').focus()};
 // 更新日が空なら、体験の終了日を最初の更新日として入れておく(あとで直せる)
@@ -201,7 +210,7 @@ $('f').onsubmit=e=>{e.preventDefault();
   if($('trial').validity.badInput)return fail('無料体験の終了日を正しく選んでください。',$('trial'));
   const old=items.find(x=>x.id===edit);
   $('save').disabled=true;
-  try{put({id:edit||id(),name,price:+p,cycle:v.cy,date:old&&v.date===shown?old.date:v.date,cat:v.cat,memo:v.memo.trim(),url:u,trial:v.trial});$('dlg').close();toast(old?'変更を保存しました':'登録しました')}
+  try{put({id:edit||id(),name,price:+p,cycle:v.cy,date:old&&v.date===shown?old.date:v.date,cat:v.cat,memo:v.memo.trim(),url:u,trial:v.trial,pay:v.pay});$('dlg').close();toast(old?'変更を保存しました':'登録しました')}
   catch{fail('この端末に保存できませんでした。もう一度押してください。')}
   $('save').disabled=false};
 $('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
@@ -222,7 +231,7 @@ $('exp').onclick=async()=>{
 const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&iso(parse(t))===t;
 const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
   if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
-  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:''}};
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:'',...(x.pay===''||PAYS.includes(x.pay)?{pay:x.pay}:{})}};
 let got=[];
 const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 function check(t){
