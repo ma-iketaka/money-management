@@ -105,6 +105,8 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 .k0{--k:#c2410c}.k1{--k:#7b3fb5}.k2{--k:#2e7d32}.k3{--k:#7a5a12}.k4{--k:#1f5fbf}.k5{--k:#00737c}.k6{--k:#b0357a}.k7{--k:#8b1a1a}.k8{--k:#4338a8}.k9{--k:#55701a}.k10{--k:#6d4030}.k11{--k:#666}
 .n[class*=" k"]{border-inline-start:5px solid var(--k);padding-inline-start:8px}
 .kc{display:inline-block;padding:0 6px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:500}
+/* カテゴリ2(払い方)の色。角を丸くしてカテゴリと見分ける。p-1は分ける前の呼び名 */
+.pc{border-radius:9px;max-width:100%}.p0{--k:#3f4a5a}.p1{--k:#1b6e4b}.p2{--k:#c4122f}.p3{--k:#9a3ea8}.p4{--k:#1a62a8}.p5{--k:#8a5a00}.p6,.p-1{--k:#666}
 .hd h2{white-space:nowrap;margin-inline-end:auto}
 .sm[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 dialog{overscroll-behavior:contain}html:has(dialog[open]){overflow:hidden}
@@ -176,9 +178,12 @@ const sug=()=>{const q=nz($('name').value),h=[];
   $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
   $('sug').scrollLeft=0;$('sug').hidden=false};
 let auto=false;
-const PAYS=['Apple経由','カード払い','引き落とし','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
+const PAYS=['Apple経由','カード払い(Olive)','カード払い(PayPay)','カード払い(楽天)','引き落とし(三井住友草加)','引き落とし(三井住友越谷)','その他'],
+  OLDP=['カード払い','引き落とし']; // 分ける前の呼び名。選び直すまではそのまま残す
+$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
 // 支払い方法がまだない古い登録は、メモの「Apple経由」とiCloudだけApple経由とみなす
 const pn=t=>t==='自動引き落とし'?'引き落とし':t; // 前の呼び名で保存した分も読めるようにする
+const pc=t=>t?`<span class="kc pc p${PAYS.indexOf(t)}">${esc(t==='その他'?'その他の払い方':t)}</span>`:'';
 const payOf=s=>typeof s.pay==='string'?pn(s.pay):/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
@@ -195,7 +200,7 @@ function draw(){
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;$('add').hidden=!em&&!!r.length;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
-    return `<li><${em?'button':'div'} class="row" data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':'',esc(({その他:'その他の払い方'})[payOf(s)]||payOf(s))].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></${em?'button':'div'}></li>`}).join('');
+    return `<li><${em?'button':'div'} class="row" data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${pc(payOf(s))} ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':''].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></${em?'button':'div'}></li>`}).join('');
 }
 const read=()=>{const v=JSON.parse(store.getItem(KEY)||'{"items":[]}');if(!Array.isArray(v.items)||!v.items.every(ok))throw Error('data');return v.items};
 const write=n=>{if(store)store.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
@@ -207,7 +212,7 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function open(s,v){
   edit=s?s.id:null;shown=s?iso(next(s.date,s.cycle)):'';
   v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',url:s.url||'',trial:s.trial||'',pay:payOf(s)}:{name:'',price:'',cy:1,date:'',cat:'その他',url:'',trial:'',pay:''});
-  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('url').value=v.url;$('trial').value=v.trial;$('pay').value=v.pay;auto=false;golink();s?$('sug').hidden=true:sug();
+  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('url').value=v.url;$('trial').value=v.trial;$('pay').querySelector('[data-o]')?.remove();if(OLDP.includes(v.pay))$('pay').insertAdjacentHTML('beforeend',`<option value="${v.pay}" data-o>${v.pay}(前の呼び名)</option>`);$('pay').value=v.pay;auto=false;golink();s?$('sug').hidden=true:sug();
   $('dt').textContent=s?'登録内容を編集':'サブスクを登録';$('del').hidden=!s;$('err').hidden=true;$('toast').hidden=true;
   if(!$('dlg').open)$('dlg').showModal();if(s)$('dt').focus();$('dlg').scrollTop=0;
 }
@@ -251,7 +256,7 @@ $('exp').onclick=async()=>{
 const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&iso(parse(t))===t;
 const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
   if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
-  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:'',...(x.pay===''||PAYS.includes(pn(x.pay))?{pay:pn(x.pay)}:{})}};
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:'',...(x.pay===''||PAYS.concat(OLDP).includes(pn(x.pay))?{pay:pn(x.pay)}:{})}};
 let got=[];
 const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 function check(t){
