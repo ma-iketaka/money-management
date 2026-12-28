@@ -12,3 +12,4 @@ iPhoneのホーム画面に追加して使う、自分用のサブスク管理�
 - `manifest.webmanifest` : ホーム画面に追加したときの名前とアイコンの設定
 - `sw.js` : 圏外でも開けるようにする仕組み
 - `icon-*.png` : アイコン
+- `fonts/` : 画面の文字「BIZ UDPゴシック」(SIL Open Font License 1.1、`fonts/OFL.txt`)

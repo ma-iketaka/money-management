@@ -28,6 +28,16 @@ async function answer(req) {
   return Promise.race([net.catch(() => saved), wait]);
 }
 
+// 文字のファイルは大きくて変わらないので、一度取ったら控えだけを使う。
+async function font(req) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match(req.url);
+  if (saved) return saved;
+  const res = await fetch(req.url);
+  if (res.ok) await cache.put(req.url, res.clone());
+  return res;
+}
+
 self.addEventListener('fetch', e => {
-  if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope)) e.respondWith(answer(e.request));
+  if (e.request.method === 'GET' && e.request.url.startsWith(self.registration.scope)) e.respondWith(e.request.url.endsWith('.woff2') ? font(e.request) : answer(e.request));
 });
