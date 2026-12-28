@@ -61,14 +61,40 @@ fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 #del{width:100%;margin-top:10px;border:0;color:var(--claret)}
 #toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg)}
 #toast button{border:0;font-weight:800;min-height:44px;flex:none}
+/* 縦を詰めた配置 */
+body{line-height:1.4;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+header{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:10px}
+h1{margin:0;font-size:14px}
+header>p:not([class]):not([id]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px}
+#month{font-size:clamp(32px,10vw,44px);line-height:1.15}#month::before{content:"月 ";font-size:15px;font-weight:500}
+.tot{margin:0!important;gap:0 12px;font-size:15px}
+main{padding-block:10px}
+h2{font-size:16px;margin-bottom:2px}
+#list button{grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:5px 0;min-height:46px;line-height:1.25}
+.d b{font-size:19px}.d small,.n small,.p small{line-height:1.25}.d small{display:block}
+.n,.p{line-height:1.25}.p{font-size:16px}
+#has p{margin:6px 0 0;line-height:1.35}
+#bk{margin-top:12px;padding-top:10px}#bk p{margin:0 0 6px;font-size:13px;color:var(--sub)}#bk p:last-child{margin:4px 0 0}
+#bk .btn{min-height:44px;padding-block:6px}
+#inst{padding:10px 12px;margin-bottom:12px;font-size:15px}#empty{padding:8px 0}#empty strong{font-size:19px}#empty p{margin:4px 0}
+#msg{margin-bottom:8px;padding:6px 12px}
+#add{min-height:48px;padding-block:6px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+dialog{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+label,legend{margin:8px 0 2px;font-size:14px}fieldset{margin-top:8px}legend{margin-top:0}
+input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{height:58px!important;padding-block:6px!important}
+.seg{gap:6px}.seg label{height:44px;font-size:15px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.act{margin-top:12px}.act .btn,#del{min-height:44px;padding-block:6px}#del{margin-top:4px}#go{padding:10px 0 0}#err{margin-top:8px}
 </style></head><body>
-<header><h1>サブスク管理</h1><p>1か月あたりの合計</p><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></header>
+<header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section id="has" hidden><h2>更新日が近い順</h2><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れています。更新日を過ぎると、次の回の日付に自動で進みます。</small></p></section>
+<section id="has" hidden><h2>更新日が近い順</h2><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。</small></p></section>
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。</p></section>
-<section id="bk"><h2>バックアップ</h2><p>機種変更や、アイコンを消してしまったときに備えて、登録内容をファイルに残せます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
+<section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
 <button class="btn main" id="add" disabled>サブスクを登録</button>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
@@ -80,12 +106,12 @@ fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt">サブスクを登録</h2>
 <label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off">
-<label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
-<fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset>
-<label for="date">次の更新日</label><input type="date" id="date">
-<label for="cat">カテゴリ</label><select id="cat"></select>
-<label for="memo">メモ <small>(なくても可。カード番号やパスワードは書かないでください)</small></label><textarea id="memo" maxlength="500"></textarea>
-<label for="url">解約ページのリンク <small>(なくても可)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
+<div class="pair"><div><label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
+</div><fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset></div>
+<div class="pair"><div><label for="date">次の更新日</label><input type="date" id="date">
+</div><div><label for="cat">カテゴリ</label><select id="cat"></select></div></div>
+<label for="memo">メモ <small>(任意。カード番号やパスワードは書かない)</small></label><textarea id="memo" maxlength="500"></textarea>
+<label for="url">解約ページのリンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
 <p id="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
 <button type="button" class="btn" id="del" hidden>この登録を削除</button>
