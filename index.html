@@ -177,7 +177,7 @@ const sug=()=>{const q=nz($('name').value),h=[];
   $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
   $('sug').scrollLeft=0;$('sug').hidden=false};
 let auto=false;
-const PAYS=['Apple経由','カード払い','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
+const PAYS=['Apple経由','カード払い','自動引き落とし','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
 // 支払い方法がまだない古い登録は、メモの「Apple経由」とiCloudだけApple経由とみなす
 const payOf=s=>typeof s.pay==='string'?s.pay:/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
