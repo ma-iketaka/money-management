@@ -54,7 +54,9 @@ fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 .seg input{position:absolute;inset:0;opacity:0;margin:0}
 .seg label:has(:checked){background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
 .seg label:has(:focus-visible){outline:3px solid var(--claret);outline-offset:2px}
-#err{color:var(--claret);font-weight:500;margin:14px 0 0}
+#bk{margin-top:36px;padding-top:22px;border-top:1px solid var(--line)}#bk p{margin:0 0 12px}#bk p:last-child{margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{width:100%;margin-top:10px}
+#ilist{margin:0 0 16px;padding-inline-start:1.2em;overflow-wrap:anywhere}#file{height:auto!important;padding:12px!important}
+#err,.err{color:var(--claret);font-weight:500;margin:14px 0 0}
 .act{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:22px}
 #del{width:100%;margin-top:10px;border:0;color:var(--claret)}
 #toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg)}
@@ -63,11 +65,17 @@ fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
-<section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>Safariでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>Safariで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
+<section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden><h2>更新日が近い順</h2><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れています。更新日を過ぎると、次の回の日付に自動で進みます。</small></p></section>
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。</p></section>
+<section id="bk"><h2>バックアップ</h2><p>機種変更や、アイコンを消してしまったときに備えて、登録内容をファイルに残せます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
 <button class="btn main" id="add" disabled>サブスクを登録</button>
+<dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
+<div id="i1"><label for="file">ファイルを選ぶ</label><input type="file" id="file" accept=".json,.txt,application/json,text/plain">
+<label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
+<div id="i2" hidden><p id="isum"></p><ul id="ilist"></ul><button class="btn main wide" id="iadd">今の登録に追加する</button><button class="btn wide" id="irep">今の登録を消して入れ替える</button></div>
+<p id="ierr" class="err" role="alert" hidden></p><button class="btn wide" id="icl">やめる</button></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button class="btn" id="undo">元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
 <h2 id="dt">サブスクを登録</h2>
@@ -137,13 +145,44 @@ $('f').onsubmit=e=>{e.preventDefault();
   $('save').disabled=false};
 $('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
   $('del').disabled=true;try{drop(s.id);$('dlg').close();toast('削除しました',s)}catch{fail('削除できませんでした。もう一度押してください。')}$('del').disabled=false};
-$('undo').onclick=()=>{const s=gone;if(!s)return;try{put(s);toast('元に戻しました')}catch{toast('元に戻せませんでした',s)}};
+$('undo').onclick=()=>{const s=gone;if(!s)return;try{s.all?write(s.all):put(s);toast('元に戻しました')}catch{toast('元に戻せませんでした',s)}};
+// ---- バックアップ ----
+const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+const LK='subsc.last';
+const last=()=>{let d=null;try{d=store?.getItem(LK)}catch{}$('last').textContent=d?'最後に書き出した日:'+d.replace(/-/g,'/'):'まだ書き出していません。'};
+const mark=()=>{try{store?.setItem(LK,iso(new Date))}catch{}last()};
+$('exp').onclick=async()=>{
+  let n;try{n=now()}catch{return toast('保存データを読み込めないため、書き出せません')}
+  if(!n.length)return toast('書き出す登録がまだありません');
+  const f=new File([JSON.stringify({app:'subsc',v:1,date:iso(new Date),items:n},null,1)],'subsc-'+iso(new Date)+'.json',{type:'application/json'});
+  if(phone&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});mark();return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);mark()};
+// 読み込む内容は1件ずつ確かめ、使えないものは除く
+const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
+  if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':''}};
+let got=[];
+const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
+function check(t){
+  ierr('');let v;try{v=JSON.parse(t.replace(/^\uFEFF/,'')).items}catch{}
+  if(!Array.isArray(v))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
+  const m=new Map;for(const x of v){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
+  got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
+  const bad=v.length-got.length,same=got.filter(g=>items.some(x=>x.id===g.id)).length;
+  $('isum').textContent=got.length+'件見つかりました。'+(bad?bad+'件は内容が正しくないため除きます。':'')+(same?'うち'+same+'件は登録済みのため、追加すると上書きします。':'');
+  $('ilist').innerHTML=got.map(g=>`<li>${esc(g.name)} ${yen(g.price)}(${g.cycle===12?'年払い':'月払い'})</li>`).join('');
+  $('irep').hidden=!items.length;$('i1').hidden=true;$('i2').hidden=false}
+$('imp').onclick=()=>{if(!ready)return;$('file').value='';$('txt').value='';ierr('');$('i1').hidden=false;$('i2').hidden=true;$('idlg').showModal()};
+$('icl').onclick=()=>$('idlg').close();
+$('chk').onclick=()=>check($('txt').value);
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
+const take=rep=>{try{const old=now(),ids=new Set(got.map(g=>g.id));write(rep?got:old.filter(x=>!ids.has(x.id)).concat(got));$('idlg').close();toast(got.length+'件を読み込みました',{all:old})}catch{ierr('この端末に保存できませんでした。')}};
+$('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 document.addEventListener('visibilitychange',()=>document.hidden||draw());
 const load=()=>{try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').disabled=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load()});
-load();
-const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+load();last();
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 navigator.storage?.persist?.().catch(()=>{});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
