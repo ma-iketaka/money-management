@@ -115,6 +115,12 @@ body:has(#add[hidden]) #toast{bottom:calc(12px + env(safe-area-inset-bottom,0px)
 #month{font-size:clamp(25px,7.2vw,34px)}.tot{font-size:14px}
 .d b{font-size:18px}.d small{font-size:12px;white-space:nowrap}.n small{font-size:12px}.kc{font-size:11px;padding:0 5px}
 @media(max-width:360px){.n{font-size:15px}.p{font-size:15px}#list .row{gap:8px}}
+/* ヘッダーの線 */
+header{position:relative;padding-bottom:15px;border-bottom:4px solid light-dark(#990f3d,#c42b5c)}
+header::after{content:"";position:absolute;inset:auto 0 4px;height:1px;background:#ffe3dc;opacity:.75}
+h1{display:flex;align-items:center;gap:10px;letter-spacing:.08em}
+h1::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffe3dccc,#ffe3dc33)}
+#count{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
