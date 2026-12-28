@@ -27,7 +27,7 @@ header p{margin:0}
 main{max-width:712px;margin:auto;padding:22px 16px}
 h2{margin:0 0 6px;font-size:20px;font-weight:800}
 #list{list-style:none;margin:0;padding:0}
-#list button{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+#list .row{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start}#list button.row{cursor:pointer}
 .d b{display:block;font-size:25px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 small{font-size:13px;color:var(--sub)}
 .soon b,.soon small{color:var(--claret)}
@@ -71,7 +71,7 @@ header>p:not([class]):not([id]){position:absolute;width:1px;height:1px;overflow:
 .tot{margin:0!important;gap:0 12px;font-size:15px}
 main{padding-block:10px}
 h2{font-size:16px;margin-bottom:2px}
-#list button{grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:5px 0;min-height:46px;line-height:1.25}
+#list .row{grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:5px 0;min-height:46px;line-height:1.25}
 .d b{font-size:19px}.d small,.n small,.p small{line-height:1.25}.d small{display:block}
 .n,.p{line-height:1.25}.p{font-size:16px}
 #has p{margin:6px 0 0;line-height:1.35}
@@ -103,12 +103,16 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 .k0{--k:#c2410c}.k1{--k:#7b3fb5}.k2{--k:#2e7d32}.k3{--k:#7a5a12}.k4{--k:#1f5fbf}.k5{--k:#00737c}.k6{--k:#b0357a}.k7{--k:#666}
 .n[class*=" k"]{border-inline-start:5px solid var(--k);padding-inline-start:8px}
 .kc{display:inline-block;padding:0 6px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:500}
+.hd h2{white-space:nowrap;margin-inline-end:auto}
+.sm[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+dialog{overscroll-behavior:contain}html:has(dialog[open]){overflow:hidden}
+h2:focus{outline:none}
 </style></head><body>
 <header><h1>サブスク管理</h1><p>1か月あたりの合計</p><div class="sum"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="cal">カレンダーに登録</button></div><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。カード番号やパスワードは登録しないでください。</small></p></section>
+<section id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p id="tn" hidden></p><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。カード番号やパスワードは登録しないでください。</small></p></section>
 <section id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section id="bk"><h2>バックアップ</h2><p>登録内容をファイルに残せます。アイコンを消すと登録も消えます。</p><div class="two"><button class="btn" id="exp">書き出す</button><button class="btn" id="imp">読み込む</button></div><p><small id="last"></small></p></section>
 </main>
@@ -123,7 +127,7 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 <ul id="clist"></ul><button class="btn wide" id="ccl">閉じる</button></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button class="btn" id="undo">元に戻す</button></div>
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
-<h2 id="dt">サブスクを登録</h2>
+<h2 id="dt" tabindex="-1">サブスクを登録</h2>
 <label for="name">サービス名</label><input id="name" name="service" lang="ja" inputmode="text" maxlength="60" autocomplete="off"><div id="sug" role="group" aria-label="サービス名の候補"></div>
 <div class="pair"><div><label for="price">金額(円)</label><input id="price" inputmode="numeric" autocomplete="off">
 </div><fieldset><legend>支払い</legend><div class="seg"><label><input type="radio" name="cy" id="cyM" value="1" checked>月払い</label><label><input type="radio" name="cy" id="cyY" value="12">年払い</label></div></fieldset></div>
@@ -165,18 +169,19 @@ const payOf=s=>typeof s.pay==='string'?s.pay:/Apple経由/.test(s.memo||'')||/^i
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const toast=(t,u)=>{clearTimeout(tm);gone=u||null;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>{$('toast').hidden=true;gone=null},u?7000:3500)};
+let em=false; // false:閲覧(押しても開かない) true:編集
 const ki=s=>{const i=CATS.indexOf(s.cat);return i<0?7:i};
 function draw(){
   if(!ready)return;
   const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)}));
   const td=iso(t);for(const s of r)if(s.trial&&s.trial>=td){s.tr=true;s.nx=parse(s.trial)}
   r.sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
-  const tr=r.filter(s=>s.tr);$('lh').textContent=tr.length?'期限が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
+  const tr=r.filter(s=>s.tr);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('lh').textContent=em?'押して編集':tr.length?'期限が近い順':'更新日が近い順';$('tn').hidden=!tr.length;$('tn').innerHTML=`<small>合計には、無料体験中の${tr.length}件(体験後 月${yen(tr.reduce((x,s)=>x+s.price/s.cycle,0))})を含みます。</small>`;
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
-    return `<li><button data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':'',esc(({その他:'その他の払い方'})[payOf(s)]||payOf(s))].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></button></li>`}).join('');
+    return `<li><${em?'button':'div'} class="row" data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n k${ki(s)}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${[s.tr?'<span class="tr">無料体験の終了</span>':'',n>366?y+'年':'',esc(({その他:'その他の払い方'})[payOf(s)]||payOf(s))].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.tr?'体験後・':''}${s.cycle===12?'年払い':'月払い'}</small></span></${em?'button':'div'}></li>`}).join('');
 }
 const read=()=>{const v=JSON.parse(store.getItem(KEY)||'{"items":[]}');if(!Array.isArray(v.items)||!v.items.every(ok))throw Error('data');return v.items};
 const write=n=>{if(store)store.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
@@ -190,7 +195,7 @@ function open(s,v){
   v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||'その他',memo:s.memo||'',url:s.url||'',trial:s.trial||'',pay:payOf(s)}:{name:'',price:'',cy:1,date:'',cat:'その他',memo:'',url:'',trial:'',pay:''});
   $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;$('memo').value=v.memo;$('url').value=v.url;$('trial').value=v.trial;$('pay').value=v.pay;auto=false;golink();s?$('sug').hidden=true:sug();
   $('dt').textContent=s?'登録内容を編集':'サブスクを登録';$('del').hidden=!s;$('err').hidden=true;$('toast').hidden=true;
-  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+  if(!$('dlg').open)$('dlg').showModal();if(s)$('dt').focus();$('dlg').scrollTop=0;
 }
 const vals=()=>({name:$('name').value,price:$('price').value,cy:$('cyY').checked?12:1,date:$('date').value,cat:$('cat').value,memo:$('memo').value,url:$('url').value,trial:$('trial').value,pay:$('pay').value});
 $('name').oninput=sug;
@@ -200,6 +205,7 @@ $('date').oninput=()=>{auto=false};
 $('trial').oninput=()=>{if(!$('date').value||auto){$('date').value=$('trial').value;auto=!!$('trial').value}};
 const fail=(t,el)=>{$('err').textContent=t;$('err').hidden=false;el&&el.focus()};
 $('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();
+$('mode').onclick=()=>{em=!em;draw()};
 $('list').onclick=e=>{const b=e.target.closest('button'),s=b&&items.find(x=>x.id===b.dataset.id);if(s)open(s)};
 $('f').onsubmit=e=>{e.preventDefault();
   const v=vals(),name=v.name.trim(),p=v.price.normalize('NFKC').replace(/[,\s円¥]/g,'');
