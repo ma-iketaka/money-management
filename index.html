@@ -177,9 +177,10 @@ const sug=()=>{const q=nz($('name').value),h=[];
   $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
   $('sug').scrollLeft=0;$('sug').hidden=false};
 let auto=false;
-const PAYS=['Apple経由','カード払い','自動引き落とし','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
+const PAYS=['Apple経由','カード払い','引き落とし','その他'];$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
 // 支払い方法がまだない古い登録は、メモの「Apple経由」とiCloudだけApple経由とみなす
-const payOf=s=>typeof s.pay==='string'?s.pay:/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
+const pn=t=>t==='自動引き落とし'?'引き落とし':t; // 前の呼び名で保存した分も読めるようにする
+const payOf=s=>typeof s.pay==='string'?pn(s.pay):/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const toast=(t,u)=>{clearTimeout(tm);gone=u||null;$('tt').textContent=t;$('undo').hidden=!u;$('toast').hidden=false;tm=setTimeout(()=>{$('toast').hidden=true;gone=null},u?7000:3500)};
@@ -251,7 +252,7 @@ $('exp').onclick=async()=>{
 const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&iso(parse(t))===t;
 const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
   if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
-  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:'',...(x.pay===''||PAYS.includes(x.pay)?{pay:x.pay}:{})}};
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:CATS.includes(x.cat)?x.cat:'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',trial:day(x.trial)?x.trial:'',...(x.pay===''||PAYS.includes(pn(x.pay))?{pay:pn(x.pay)}:{})}};
 let got=[];
 const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 function check(t){
