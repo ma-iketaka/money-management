@@ -134,7 +134,7 @@ body:not([data-tab=k]):has(#add[hidden]) #toast{bottom:calc(64px + env(safe-area
 body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}body[data-tab=k] #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 #kout{font-size:clamp(25px,7.2vw,34px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}#kout::before{content:"支出 ";font-size:15px;font-weight:500}
-#kdiff{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
+#kcum{width:100%}#kbal{font-weight:700}#kdiff,#kbal{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
@@ -166,7 +166,7 @@ html:has(body[data-tab=k]){overscroll-behavior-y:none;scroll-padding:calc(var(--
 body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #kfix{position:sticky;top:var(--hh,0px);z-index:1}}
 </style></head><body>
-<header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p></div></header>
+<header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p><p class="tot" id="kcum"><span id="kcf"></span><span id="kbal"></span></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
@@ -414,6 +414,8 @@ function kdraw(){
   if(kday<a||kday>b)kday='';kcal(l,a,b,td);const u=kday?[0,0]:t,ls=kday?l.filter(x=>x.date===kday):l;if(kday)for(const x of ls)u[x.type]+=x.amount;
   $('kday').hidden=!kday;if(kday)$('kdt').innerHTML=`<b>${md(kday)}(${WD[parse(kday).getDay()]})</b> 収支 ${sg(u[1]-u[0])}<br><small>支出 ${yen(u[0])} / 収入 ${yen(u[1])}</small>`;
   $('kout').textContent=yen(t[0]);$('kin').textContent='収入 '+yen(t[1]);$('kdiff').textContent='収支 '+sg(t[1]-t[0]);
+  // 繰越は最初の記録から前の月の終わりまでの収支の合計、残高はそこに今の月の収支を足したもの
+  const cf=K.items.reduce((n,x)=>x.date<a?n+(x.type?x.amount:-x.amount):n,0);$('kcf').textContent='繰越 '+yen(cf);$('kbal').textContent='残高 '+yen(cf+t[1]-t[0]);
   $('kr').textContent=(kym===cur?'今月 ':'')+md(a)+'〜'+md(b)+'・'+l.length+'件';$('kmode').textContent=kem?'完了':'編集';$('kmode').setAttribute('aria-pressed',kem);
   const cm=new Map(K.cats.map(c=>[c.id,c])),cn=x=>cm.get(x.cat)||{name:'未分類',color:'#666666'},v=$('kvC').checked;$('kmode').hidden=v;
   $('kno').hidden=!!ls.length;$('kno').textContent=K.items.length?(kday?'この日':'この月')+'の記録はありません。':'まだ記録がありません。過去データは、下のボタンから前の家計簿アプリのCSVファイルを選ぶと入ります。';$('kimp').hidden=!!K.items.length;
