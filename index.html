@@ -176,6 +176,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .act{grid-template-columns:1fr 1fr}
 .btn.dl:not([hidden]){display:block;width:auto!important;min-height:36px!important;margin:22px 0 0 auto!important;padding:4px 12px!important;border:1px solid var(--claret)!important;color:var(--claret);font-size:13px}
 #ydlg{margin:auto;width:calc(100% - 40px);max-width:400px;border-radius:14px;padding:18px}#ydlg p{margin:10px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+#yno{display:block;min-height:40px;margin:22px auto 0 0;padding:4px 12px;font-size:13px}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
@@ -216,7 +217,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。</small></p>
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
-<button class="btn main wide" id="yno">削除しないで戻る</button><button class="btn dl" id="yok"></button></dialog>
+<button class="btn main wide" id="yok"></button><button class="btn" id="yno">削除しないで戻る</button></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
 <ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
