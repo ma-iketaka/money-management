@@ -531,7 +531,10 @@ function kdraw(){
   else{let pm='';$('klist').innerHTML=ls.map(x=>{const m=Y?kof(x.date):'',hm=m!==pm?`<li><h3 class="m" data-on="${m}">${+m.slice(5)}月</h3></li>`:'';pm=m;return hm+row(x,true)}).join('')}
   $('ksd').value=K.start;$('kreg').textContent='毎月'+(K.reg.length||'');
 }
-$('kp0').onchange=$('kp1').onchange=()=>{kps='';kdraw()};$('kpie').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,f=b.tagName==='BUTTON';kps=kps===k?'':k;kdraw();if(f)[...$('kpl').children].find(x=>x.dataset.k===k)?.focus({preventScroll:true})};
+$('kp0').onchange=$('kp1').onchange=()=>{kps='';kdraw()};$('kpie').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,f=b.tagName==='BUTTON';kps=kps===k?'':k;
+  // 選んだカテゴリの明細を下に開いて、そこまで動かす。「ほか」は1つに決まらないので金額だけ出す
+  kcop=kps&&k!=='*'?($('kp1').checked?1:0)+':'+(k==='-'?'':k):'';kdraw();if(f)[...$('kpl').children].find(x=>x.dataset.k===k)?.focus({preventScroll:true});
+  if(kcop)$('klist').querySelector('[aria-expanded=true]')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 $('ksd').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
 $('ksd').onchange=()=>{const v=+$('ksd').value;try{const k=know();kym='';kwrite({...k,start:v})}catch{toast('保存できませんでした')}};
 // 記録のある日を押すと、下の明細をその日の所まで動かし、その日の行を少しの間だけ明るくする
@@ -549,7 +552,7 @@ const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checke
   $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
-$('klist').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c){const k=b.dataset.c,t=b.getBoundingClientRect().top;kcop=kcop===k?'':k;kdraw(); // 上の明細が閉じても、押した行の位置が動かないようにする
+$('klist').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c){const k=b.dataset.c,t=b.getBoundingClientRect().top;kcop=kcop===k?'':k;kps=kcop?k.slice(2)||'-':'';if(kcop)$('kp'+k[0]).checked=true;kdraw(); // 上の明細が閉じても、押した行の位置が動かないようにする
     const n=[...$('klist').querySelectorAll('[data-c]')].find(q=>q.dataset.c===k);if(n){scrollBy(0,n.getBoundingClientRect().top-t);n.focus({preventScroll:true})}return}
   const x=b&&K.items.find(x=>x.id===b.dataset.id);if(x)kopen(x)};
 $('kf').onsubmit=e=>{e.preventDefault();const p=$('kam').value.normalize('NFKC').replace(/[,\s円¥]/g,'');
