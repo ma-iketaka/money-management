@@ -170,6 +170,17 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .kh #kprev,.kh #knext{width:34px;padding:0}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
+/* カテゴリの編集 */
+.kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
+#glist{list-style:none;margin:8px 0 0;padding:0}
+#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:stretch;border-bottom:1px solid var(--line)}
+#glist button{min-height:46px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+#glist button:disabled{opacity:.25}
+#glist .g{display:flex;align-items:center;gap:10px;padding:4px 0;text-align:start;overflow-wrap:anywhere;line-height:1.25}#glist .g small{display:block}
+.sw{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid #8886;background:var(--k)}
+#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
+#ccol{padding:4px!important}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p><p class="tot" id="kcum"><span id="kcf"></span><span id="kbal"></span></p></div></header>
 <main>
@@ -180,7 +191,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="ktd" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
 <div id="kcal" role="group" aria-label="日ごとの収入と支出"></div></div><div id="kday" hidden><span id="kdt"></span><button class="btn sm" id="kall">月全体へ</button></div>
 <div class="kb"><small id="kr"></small><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div>
-<ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><label id="kst">月の始まり<select id="ksd"></select></label></section>
+<ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><div class="kset"><label id="kst">月の始まり<select id="ksd"></select></label><button class="btn sm" id="kcat">カテゴリを編集</button></div></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスクと家計簿をまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
 <button class="btn main sx" id="add" disabled hidden>サブスクを登録</button>
@@ -197,6 +208,16 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <button type="button" class="btn wide" id="krep" hidden></button><button type="button" class="btn wide" id="kdel" hidden>この記録を削除</button></form></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。</small></p>
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
+<dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
+<div class="seg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
+<ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
+<dialog id="cedlg" aria-labelledby="cet"><form id="cef" novalidate><h2 id="cet" tabindex="-1">カテゴリを追加</h2>
+<label for="cnm">名前</label><input id="cnm" name="note" lang="ja" inputmode="text" maxlength="30" autocomplete="off">
+<label id="csl">色</label><div id="csw" role="group" aria-labelledby="csl"></div>
+<label for="ccol">ほかの色を選ぶ</label><input type="color" id="ccol">
+<p id="cerr" class="err" role="alert" hidden></p>
+<div class="act"><button type="button" class="btn" id="cecl">やめる</button><button class="btn main">保存</button></div>
+<div id="cdb" hidden><div id="cmvb"><label for="cmv">削除するときの、記録の移し先</label><select id="cmv"></select></div><button type="button" class="btn wide" id="cdel">このカテゴリを削除</button></div></form></dialog>
 <dialog id="fdlg" aria-labelledby="ft"><form id="ff" novalidate><h2 id="ft" tabindex="-1">毎月の自動記録を追加</h2>
 <div class="seg"><label><input type="radio" name="fty" id="f0" checked>支出</label><label><input type="radio" name="fty" id="f1">収入</label></div>
 <label for="fme">内容</label><input id="fme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off">
@@ -396,9 +417,14 @@ const kgen=k=>{const lim=kmv(iso(today()).slice(0,7),12),has=new Set(k.items.map
   const reg=k.reg.map(r=>{let q=r.last?kmv(r.last,1):r.from,last=r.last;for(;q<=lim&&!(r.end&&iso(rnom(r,q))>r.end);q=kmv(q,1)){const i=rid(r,q);if(!has.has(i))add.push({id:i,date:rday(r,q),amount:r.amount,type:r.type,cat:r.cat,memo:r.memo,rg:r.id});last=q}return last===r.last?r:{...r,last}});
   return reg.some((r,i)=>r!==k.reg[i])?{...k,reg,items:k.items.concat(add)}:k};
 const kwrite=v=>{v=kgen(v);if(store)store.setItem(KK,JSON.stringify(v));K=v;kdraw()};
-// 同じ名前のカテゴリは1つにまとめ、使っていない今のカテゴリは入れ替える
-const kmerge=(o,g)=>{const ids=new Set(g.items.map(x=>x.id)),mp=new Map,rest=o.items.filter(x=>!ids.has(x.id)),gr=new Set(g.reg.map(x=>x.id)),rr=o.reg.filter(x=>!gr.has(x.id)),used=new Set(rest.concat(rr).map(x=>x.cat)),cats=[...g.cats],gi=new Set(cats.map(c=>c.id));
-  for(const c of o.cats){const h=g.cats.find(x=>x.type===c.type&&x.name===c.name);if(h)mp.set(c.id,h.id);else if(used.has(c.id)){const q=gi.has(c.id)?id():c.id;mp.set(c.id,q);cats.push({...c,id:q})}}
+// 読み込みのとき、番号か名前が同じカテゴリは1つにまとめる。自分で変えた名前・色・並び順は残し、使っていない最初からのカテゴリは入れ替える
+const kmerge=(o,g)=>{const ids=new Set(g.items.map(x=>x.id)),rest=o.items.filter(x=>!ids.has(x.id)),gr=new Set(g.reg.map(x=>x.id)),rr=o.reg.filter(x=>!gr.has(x.id)),used=new Set(rest.concat(rr).map(x=>x.cat)),df=kinit().cats,
+  mp=new Map,by=new Map(g.cats.map(c=>[c.id,c])),done=new Set,own=c=>used.has(c.id)||!df.some(d=>d.id===c.id&&d.name===c.name&&d.color===c.color),same=c=>by.get(c.id)?.type===c.type,kept=[];
+  let again=false;for(const c of o.cats)if(same(c)&&own(c)){done.add(c.id);again=true}
+  for(const c of o.cats){if(done.has(c.id)&&same(c)&&own(c)){mp.set(c.id,c.id);kept.push(c);continue}
+    const h=!own(c)&&same(c)&&!done.has(c.id)?by.get(c.id):g.cats.find(x=>!done.has(x.id)&&x.type===c.type&&x.name===c.name);
+    if(h){done.add(h.id);mp.set(c.id,h.id);kept.push(h)}else if(own(c)){const q=by.has(c.id)?id():c.id;mp.set(c.id,q);kept.push({...c,id:q})}}
+  const cats=again?kept.concat(g.cats.filter(c=>!done.has(c.id))):g.cats.concat(kept.filter(c=>!by.has(c.id)));
   const f=x=>({...x,cat:mp.get(x.cat)||''});return{start:g.start,cats,reg:rr.map(f).concat(g.reg),items:rest.map(f).concat(g.items)}};
 const kof=d=>{const[y,m,g]=d.split('-').map(Number),n=new Date(y,m-1-(g<K.start?1:0),1);return iso(n).slice(0,7)};
 const kmv=(q,n)=>{const[y,m]=q.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
@@ -483,6 +509,31 @@ $('ff').onsubmit=e=>{e.preventDefault();const memo=$('fme').value.trim(),p=$('fa
   const d=like(memo,type).map(y=>y.date).sort().pop();if(d&&d>=q+'-01'){const w=from({memo,type,amount:0,cat:'',date:d}).from;if(w>q){fmon(w);return ffail('同じ内容の記録が '+fday(d)+' まであります。二重にならないよう、始める月を次の月に変えました。よければ、もう一度「保存」を押してください。')}}
   try{const k=know(),n=kgen({...k,reg:k.reg.filter(x=>x.id!==r.id).concat(r),items:fid?fcut(k,fid):k.items});kwrite(n);$('fdlg').close();rdraw();toast(fid?'変更を保存しました':'毎月の自動記録に追加しました')}catch{ffail('この端末に保存できませんでした。もう一度押してください。')}};
 $('fdel').onclick=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
+// ---- 家計簿のカテゴリの追加・編集 ----
+const PAL=['#d32f2f','#ff5a36','#ff8700','#ffc400','#a7be00','#00b547','#2e7d32','#42d2c1','#09aee0','#1f5fbf','#1638a7','#7b3fb5','#f264ff','#ff54a8','#a9673c','#696969'];
+let ced=null;const gty=()=>$('g1').checked?1:0;
+const gdraw=()=>{const l=K.cats.filter(c=>c.type===gty()),n={};for(const x of K.items)n[x.cat]=(n[x.cat]||0)+1;
+  $('glist').innerHTML=l.map((c,i)=>`<li><button class="g" data-id="${esc(c.id)}"><span class="sw" style="--k:${c.color}"></span><span>${esc(c.name)}<small>${n[c.id]?n[c.id]+'件':'記録なし'}</small></span></button><button data-id="${esc(c.id)}" data-m="-1" aria-label="${esc(c.name)}を上へ" ${i?'':'disabled'}>↑</button><button data-id="${esc(c.id)}" data-m="1" aria-label="${esc(c.name)}を下へ" ${i<l.length-1?'':'disabled'}>↓</button></li>`).join('')};
+$('kcat').onclick=()=>{$('g0').checked=true;gdraw();$('toast').hidden=true;$('gdlg').showModal();$('gt').focus();$('gdlg').scrollTop=0};$('gcl').onclick=()=>$('gdlg').close();
+$('g0').onchange=$('g1').onchange=gdraw;$('gadd').onclick=()=>copen();
+$('glist').onclick=e=>{const b=e.target.closest('button'),c=b&&K.cats.find(c=>c.id===b.dataset.id);if(!c)return;if(!b.dataset.m)return copen(c);
+  try{const k=know(),l=k.cats.filter(x=>x.type===c.type),i=l.findIndex(x=>x.id===c.id),j=i+ +b.dataset.m;if(i<0||!l[j])return;[l[i],l[j]]=[l[j],l[i]];kwrite({...k,cats:k.cats.filter(x=>x.type!==c.type).concat(l)});gdraw();const q=[...$('glist').querySelectorAll('[data-m]')].filter(x=>x.dataset.id===c.id);(q.find(x=>x.dataset.m===b.dataset.m&&!x.disabled)||q.find(x=>!x.disabled))?.focus()}catch{toast('保存できませんでした')}};
+const csel=v=>{$('ccol').value=v;$('csw').innerHTML=PAL.map((c,i)=>`<button type="button" data-c="${c}" style="--k:${c}" aria-label="色${i+1}" aria-pressed="${c===v.toLowerCase()}"></button>`).join('')};
+$('csw').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c){csel(c);$('csw').querySelector(`[data-c="${c}"]`).focus()}};$('ccol').oninput=()=>csel($('ccol').value);
+const cuse=(k,i)=>k.items.some(x=>x.cat===i)||k.reg.some(x=>x.cat===i);
+const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=false;e&&e.focus()};
+const copen=c=>{ced=c?c.id:null;const l=K.cats.filter(x=>x.type===gty()),u=new Set(l.map(x=>x.color.toLowerCase()));$('cnm').value=c?c.name:'';csel(c?c.color:PAL.find(x=>!u.has(x))||PAL[0]);
+  $('cet').textContent=c?'カテゴリを編集':(gty()?'収入':'支出')+'のカテゴリを追加';$('cdb').hidden=!c;$('cmvb').hidden=!c||!cuse(K,c.id);$('cmv').innerHTML='<option value="">選んでください</option>'+l.filter(x=>x.id!==ced).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('cerr').hidden=true;$('cedlg').showModal();$('cet').focus();$('cedlg').scrollTop=0};
+$('cecl').onclick=()=>$('cedlg').close();
+$('cef').onsubmit=e=>{e.preventDefault();const name=$('cnm').value.trim(),color=$('ccol').value,type=gty();if(!name)return cfail('名前を入れてください。',$('cnm'));
+  try{const k=know();if(k.cats.some(c=>c.id!==ced&&c.type===type&&c.name===name))return cfail('同じ名前のカテゴリがあります。別の名前にしてください。',$('cnm'));
+    kwrite({...k,cats:ced?k.cats.map(c=>c.id===ced?{...c,name,color}:c):k.cats.concat({id:id(),name,type,color})});$('cedlg').close();gdraw()}catch{cfail('この端末に保存できませんでした。もう一度押してください。')}};
+$('cdel').onclick=()=>{try{const k=know(),c=k.cats.find(x=>x.id===ced),to=$('cmv').value;if(!c)return $('cedlg').close();
+  if(k.cats.filter(x=>x.type===c.type).length<2)return cfail('最後の1つは削除できません。');
+  if(cuse(k,ced)&&!to){$('cmvb').hidden=false;return cfail('このカテゴリの記録があります。移し先を選んでから、もう一度押してください。',$('cmv'))}
+  const f=x=>x.cat===ced?{...x,cat:to}:x,n=k.items.filter(x=>x.cat===ced).length;kwrite({...k,cats:k.cats.filter(x=>x.id!==ced),reg:k.reg.map(f),items:k.items.map(f)});
+  $('cedlg').close();$('gdlg').close();toast(`「${c.name}」を削除しました`+(n?`(${n}件を移動)`:''),{kall:k})}catch{cfail('削除できませんでした。もう一度押してください。')}};
 // 固定する部分の高さを測り、文字の折り返しや月の週数が変わっても合うようにする
 {const h=document.querySelector('header'),f=$('kfix'),m=()=>{const z=document.documentElement.style;z.setProperty('--hh',h.offsetHeight+'px');z.setProperty('--fh',f.offsetHeight+'px')};const o=new ResizeObserver(m);o.observe(h);o.observe(f);m()}
 const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC'])$(i).addEventListener('change',ktop);for(const i of ['ktd','kprev','knext','kcal','kall'])$(i).addEventListener('click',ktop);
