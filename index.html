@@ -24,8 +24,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothi
 header{background:#0a5560;color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 340px)) 26px}
 h1{margin:0 0 14px;font-size:17px;font-weight:500}
 header p{margin:0}
-#month{font-size:clamp(46px,15vw,76px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.tot{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:12px!important}
 main{max-width:712px;margin:auto;padding:22px 16px}
 h2{margin:0 0 6px;font-size:20px;font-weight:800}
 #list{list-style:none;margin:0;padding:0}
@@ -67,9 +65,6 @@ body{line-height:1.4;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))
 header{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:10px}
 h1{margin:0;font-size:14px}
 header>p:not([class]):not([id]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 14px}
-#month{font-size:clamp(32px,10vw,44px);line-height:1.15}#month::before{content:"月 ";font-size:15px;font-weight:500}
-.tot{margin:0!important;gap:0 12px;font-size:15px}
 main{padding-block:10px}
 h2{font-size:16px;margin-bottom:2px}
 #list .row{grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:5px 0;min-height:46px;line-height:1.25}
@@ -110,7 +105,6 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 dialog{overscroll-behavior:contain}html:has(dialog[open]){overflow:hidden}
 h2:focus{outline:none}
 /* BIZ UDPゴシックは幅が広めなので、折り返さない大きさにそろえる */
-#month{font-size:clamp(25px,7.2vw,34px)}.tot{font-size:14px}
 .d b{font-size:18px}.d small{font-size:12px;white-space:nowrap}.n small{font-size:12px}.kc{font-size:11px;padding:0 5px}
 @media(max-width:360px){.n{font-size:15px}.p{font-size:15px}#list .row{gap:8px}}
 /* ヘッダーの線 */
@@ -118,7 +112,7 @@ header{position:relative;padding-bottom:15px;border-bottom:4px solid light-dark(
 header::after{content:"";position:absolute;inset:auto 0 4px;height:1px;background:#ffe3dc;opacity:.75}
 h1{display:flex;align-items:center;gap:10px;letter-spacing:.08em}
 h1::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffe3dccc,#ffe3dc33)}
-#count{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
+
 /* 下のタブと家計簿 */
 body:not([data-tab=k]) .kx,body[data-tab=k] .sx{display:none!important}
 #tabs{position:fixed;z-index:1;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;max-width:none;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -132,8 +126,8 @@ body:not([data-tab=k]):has(#add[hidden]) #toast{bottom:calc(64px + env(safe-area
 body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}body[data-tab=k] #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* 家計簿の合計。5つを同じ大きさで並べ、プラスは水色、マイナスはピンク。一番長い金額(--n)に合わせて字の大きさを決める */
-#ksum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}#ksum small{display:block;color:#fff;font-size:11px;line-height:13px}
-#ksum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.75)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#ksum .pl{color:#9be7ff}#ksum .mi{color:#ffc4d6}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}.sum small{display:block;color:#fff;font-size:11px;line-height:13px}
+.sum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
@@ -173,7 +167,10 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #kview.go{transition:transform .18s ease-out}
 #kr{display:block;margin-top:4px}#klist h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #klist small.ar::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;rotate:45deg;translate:0 -3px}#klist [aria-expanded=true] small.ar::after{rotate:225deg;translate:0 1px}
-#klist [aria-expanded=true]{font-weight:700;border-bottom-color:var(--sub)}#klist .sub{padding-inline-start:16px}#klist .sub .row{min-height:38px;padding:3px 0}#klist .sub .n{font-size:14px}#klist .sub .p{font-size:15px;font-weight:700}
+#klist [aria-expanded=true]{font-weight:700;border-bottom-color:var(--sub)}#klist .sub{padding-inline-start:16px}#klist .sub .row{min-height:38px;padding:3px 0}#klist .sub .p{font-weight:700}
+/* 一覧の文字は、上の合計と同じ大きさ(14px、小さい字は11px)にそろえる */
+:is(#list,#klist,#rlist) :is(.n,.p,.d b){font-size:14px!important}:is(#list,#klist,#rlist) :is(.n small,.p small,.d small,.kc){font-size:11px}
+#list .row{grid-template-columns:57px minmax(0,1fr) auto;min-height:42px}:is(#klist,#rlist) .row{min-height:40px}#klist .row{grid-template-columns:42px minmax(0,1fr) auto}
 /* 年間。12か月を1マスずつ並べ、押すと明細のその月まで動く */
 #kyr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px -16px 0;border-top:1px solid var(--line)}
 #kyr>*{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-content:center;height:54px;margin:0;padding:0 6px;border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;background:none;color:inherit;font:inherit;font-size:11px;line-height:15px;text-align:start;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -212,7 +209,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){disp
 #csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
 #ccol{padding:4px!important}
 </style></head><body>
-<header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p><p><small>繰越</small><b id="kcf">–</b></p><p><small>残高</small><b id="kbal">–</b></p></div></header>
+<header><h1>マネーマネジメント</h1><div class="sum sx" id="ssum"><p><small>1か月</small><b id="month">–</b></p><p><small>1年</small><b id="year">–</b></p><p><small>登録</small><b id="count">–</b></p></div><div class="sum kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p><p><small>繰越</small><b id="kcf">–</b></p><p><small>残高</small><b id="kbal">–</b></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
@@ -341,7 +338,7 @@ function draw(){
   r.sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
   document.body.classList.toggle('vs',!em&&!!r.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('lh').textContent=em?'押して編集':'更新日が近い順';
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
-  $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
+  $('month').textContent=yen(m);$('year').textContent=yen(m*12);$('ssum').style.setProperty('--n',yen(m*12).length+.6);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;$('add').hidden=!em&&!!r.length;
   $('list').innerHTML=r.map(s=>{const n=Math.round((s.nx-t)/864e5),y=s.nx.getFullYear();
     return `<li><${em?'button':'div'} class="row" data-id="${esc(s.id)}"><span class="d ${n<=7?'soon':''}"><b>${s.nx.getMonth()+1}/${s.nx.getDate()}</b><small>${n?'あと'+n+'日':'今日'}</small></span><span class="n kk" style="--k:${scol(s.cat||'その他')};--t:${fg(scol(s.cat||'その他'))}">${esc(s.name)}<small><span class="kc">${esc(s.cat||'その他')}</span> ${pc(payOf(s))} ${[n>366?y+'年':'',s.end?`<span class="tr">${s.fin?'':(s.end.slice(0,4)!=t.getFullYear()?s.end.slice(0,4)+'/':'')+ +s.end.slice(5,7)+'/'+ +s.end.slice(8)+' '}支払終了</span>`:''].filter(Boolean).join('・')}</small></span><span class="p">${yen(s.price)}<small>${s.cycle===12?'年払い':'月払い'}</small></span></${em?'button':'div'}></li>`}).join('');
