@@ -132,6 +132,7 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}#toast{bottom:
 body:not([data-tab=k]):has(#add[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 body:not([data-tab=k]):has(#add[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}body[data-tab=k] #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 #kout{font-size:clamp(25px,7.2vw,34px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}#kout::before{content:"支出 ";font-size:15px;font-weight:500}
 #kdiff{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
@@ -376,7 +377,7 @@ const kof=d=>{const[y,m,g]=d.split('-').map(Number),n=new Date(y,m-1-(g<K.start?
 const kmv=(q,n)=>{const[y,m]=q.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
 const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
 function kdraw(){
-  $('ks').hidden=$('kadd').hidden=!kok;if(!kok)return;
+  $('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
   const td=iso(today()),cur=kof(td);kym=kym||cur;let lo=cur<kym?cur:kym,hi=cur>kym?cur:kym;for(const x of K.items){const q=kof(x.date);if(q<lo)lo=q;if(q>hi)hi=q}
   let o='';for(let q=lo;q<=hi;q=kmv(q,1))o+=`<option value="${q}">${q.slice(0,4)}年${+q.slice(5)}月</option>`;$('km').innerHTML=o;$('km').value=kym;
   const a=kym+'-'+String(K.start).padStart(2,'0'),e=parse(kmv(kym,1)+'-'+String(K.start).padStart(2,'0')),b=iso(new Date(e.getFullYear(),e.getMonth(),e.getDate()-1));
