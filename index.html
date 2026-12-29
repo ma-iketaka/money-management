@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';form-action 'none';base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d7680">
+<meta name="theme-color" content="#0a5560">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="マネーマネジメント">
@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:110px}
-header{background:var(--teal);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 340px)) 26px}
+header{background:#0a5560;color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 340px)) 26px}
 h1{margin:0 0 14px;font-size:17px;font-weight:500}
 header p{margin:0}
 #month{font-size:clamp(46px,15vw,76px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -131,8 +131,9 @@ body:not([data-tab=k]):has(#add[hidden]){padding-bottom:calc(70px + env(safe-are
 body:not([data-tab=k]):has(#add[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}body[data-tab=k] #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-#kout{font-size:clamp(25px,7.2vw,34px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}#kout::before{content:"支出 ";font-size:15px;font-weight:500}
-#kcum{width:100%}#kbal{font-weight:700}#kdiff,#kbal{border-inline-start:1px solid #ffe3dc99;padding-inline-start:12px}
+/* 家計簿の合計。5つを同じ大きさで並べ、プラスは水色、マイナスはピンク。一番長い金額(--n)に合わせて字の大きさを決める */
+#ksum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}#ksum small{display:block;color:#fff;font-size:12px;line-height:15px}
+#ksum b{display:block;font-size:min(18px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.75)));line-height:23px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#ksum .pl{color:#9be7ff}#ksum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
@@ -211,7 +212,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){disp
 #csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
 #ccol{padding:4px!important}
 </style></head><body>
-<header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p><p class="tot" id="kcum"><span id="kcf"></span><span id="kbal"></span></p></div></header>
+<header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p><p><small>繰越</small><b id="kcf">–</b></p><p><small>残高</small><b id="kbal">–</b></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
@@ -515,9 +516,9 @@ function kdraw(){
   const a=(Y?yr+'-01':kym)+'-'+String(K.start).padStart(2,'0'),e=parse((Y?+yr+1+'-01':kmv(kym,1))+'-'+String(K.start).padStart(2,'0')),b=iso(new Date(e.getFullYear(),e.getMonth(),e.getDate()-1));
   const l=K.items.filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>y.date.localeCompare(x.date)||x.type-y.type||y.amount-x.amount),t=[0,0];for(const x of l)t[x.type]+=x.amount;
   if(Y)kyr(l,yr,cur);else kcal(l,a,b,td);const ls=l,u=t;
-  $('kout').textContent=yen(t[0]);$('kin').textContent='収入 '+yen(t[1]);$('kdiff').textContent='収支 '+sg(t[1]-t[0]);
   // 繰越は最初の記録から前の月の終わりまでの収支の合計、残高はそこに今の月の収支を足したもの
-  const cf=K.items.reduce((n,x)=>x.date<a?n+(x.type?x.amount:-x.amount):n,0);$('kcf').textContent='繰越 '+yen(cf);$('kbal').textContent='残高 '+yen(cf+t[1]-t[0]);
+  const cf=K.items.reduce((n,x)=>x.date<a?n+(x.type?x.amount:-x.amount):n,0),sm={kin:[t[1],yen(t[1])],kout:[-t[0],yen(t[0])],kdiff:[t[1]-t[0],sg(t[1]-t[0])],kcf:[cf,yen(cf)],kbal:[cf+t[1]-t[0],yen(cf+t[1]-t[0])]};
+  for(const i in sm){$(i).textContent=sm[i][1];$(i).className=sm[i][0]>0?'pl':sm[i][0]<0?'mi':''}$('ksum').style.setProperty('--n',Math.max(...Object.values(sm).map(q=>q[1].length+.6)));
   const now=Y?yr===cur.slice(0,4):kym===cur;$('ktd').hidden=now;$('ktd').textContent=Y?'今年':'今月';$('ktd').setAttribute('aria-label',Y?'今年に戻る':'今月に戻る');$('kprev').setAttribute('aria-label',Y?'前の年':'前の月');$('knext').setAttribute('aria-label',Y?'次の年':'次の月');$('km').setAttribute('aria-label',Y?'表示する年':'表示する月');
   $('kr').textContent=(Y?(now?'今年':yr+'年'):(now?'今月 ':'')+md(a)+'〜'+md(b))+'・'+ls.length+'件';$('kmode').textContent=kem?'完了':'編集';$('kmode').setAttribute('aria-pressed',kem);
   const cm=new Map(K.cats.map(c=>[c.id,c])),cn=x=>cm.get(x.cat)||{name:'未分類',color:'#666666'},v=$('kvC').checked;
