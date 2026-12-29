@@ -192,7 +192,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .drow .btn.dl{border:1px solid var(--claret);color:var(--claret)}
 #cmvb{flex:1;margin-inline-end:auto}#cmvb label{margin-top:0;font-size:13px}#cmvb select{height:40px;font-size:16px}
 .drow+.act{margin-top:18px}
-#ydlg{margin:auto;width:calc(100% - 40px);max-width:400px;border-radius:14px;padding:18px}#ydlg p{margin:10px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
+:is(#ydlg,#bdlg){margin:auto;width:calc(100% - 40px);max-width:400px;border-radius:14px;padding:18px}:is(#ydlg,#bdlg) p{margin:10px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
 #yno{display:block;min-height:40px;margin:16px auto 0;min-width:127px;padding:4px 12px;font-size:13px}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
@@ -240,6 +240,8 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){disp
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
 <button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></dialog>
+<dialog id="bdlg" aria-labelledby="bt" aria-describedby="bb"><h2 id="bt" tabindex="-1">バックアップをとりませんか?</h2><p id="bb"></p><p><small>データはこのiPhoneの中だけにあります。故障やアイコンの削除に備えて、ファイルに残しておくと安心です。</small></p>
+<button class="btn main wide" id="bgo">書き出す</button><button class="btn wide" id="blater">あとで</button><p class="bn"><small>「あとで」を押すと、次の日からまたお知らせします。</small></p></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
 <ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
@@ -389,8 +391,17 @@ $('undo').onclick=()=>{const s=gone;if(!s)return;try{if(s.sc)scwrite(s.sc);if(s.
 // ---- バックアップ ----
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1;
 const LK='subsc.last';
-const last=()=>{let d=null;try{d=store?.getItem(LK)}catch{}$('last').textContent=d?'最後に書き出した日:'+d.replace(/-/g,'/'):'まだ書き出していません。'};
-const mark=()=>{try{store?.setItem(LK,iso(new Date))}catch{}last()};
+// 書き出した日時。前の版で保存した日付だけのものも読める
+const lget=()=>{let d='';try{d=store?.getItem(LK)||''}catch{}return/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(d)&&iso(parse(d.slice(0,10)))===d.slice(0,10)?d:''};
+const lshow=d=>d.replace('T',' ').replace(/-/g,'/');
+const last=()=>{const d=lget();$('last').textContent=d?'最後に書き出した日時:'+lshow(d):'まだ書き出していません。'};
+const mark=()=>{const t=new Date;try{store?.setItem(LK,iso(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'))}catch{}last();toast('バックアップを書き出しました')};
+// アプリを開いたとき、最後の書き出しから1か月たっていたら勧める。「あとで」を押した日は、もう出さない
+const BN='subsc.bkn',bdue=()=>{const d=lget();if(!d)return true;const[y,m,g]=d.slice(0,10).split('-').map(Number);return iso(today())>=iso(new Date(y,m,Math.min(g,new Date(y,m+1,0).getDate())))};
+const bask=()=>{if(!store||!ready||!kok||!items.length&&!K.items.length||!$('inst').hidden||document.querySelector('dialog[open]')||!bdue())return;
+  const t=iso(today()),d=lget();try{if(store.getItem(BN)===t)return;store.setItem(BN,t)}catch{return}
+  $('bb').textContent=d?'最後の書き出しから1か月以上たちました。\n前回:'+lshow(d)+'('+Math.round((today()-parse(d.slice(0,10)))/864e5)+'日前)':'まだ一度も書き出していません。';$('bdlg').showModal();$('bt').focus()};
+$('blater').onclick=()=>$('bdlg').close();$('bgo').onclick=()=>{$('bdlg').close();$('exp').onclick()};
 $('exp').onclick=async()=>{
   let n,k;try{n=now();k=know()}catch{return toast('保存データを読み込めないため、書き出せません')}
   if(!n.length&&!k.items.length)return toast('書き出す登録がまだありません');
@@ -672,7 +683,7 @@ $('cal').onclick=()=>{cdraw();$('toast').hidden=true;$('cdlg').showModal();$('cd
 $('ccl').onclick=()=>$('cdlg').close();
 $('clist').onclick=e=>{const a=e.target.closest('a');if(!a)return;const l=plans(),k=seen(),n={};for(const x of l)if(k[x.k])n[x.k]=k[x.k];
   const x=l.find(x=>x.k===a.dataset.k);if(x)n[x.k]=psig(x);try{store?.setItem(CK,JSON.stringify(n))}catch{}setTimeout(cdraw,300)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;kauto();kdraw();if(!ready)return;try{sweep()}catch{}draw()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;kauto();kdraw();if(!ready)return;try{sweep()}catch{}draw();bask()});
 const load=()=>{SC=scread();scdraw();PC=pcread();pcdraw();try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw();try{sweep()}catch{}}catch{ready=false;$('add').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 addEventListener('storage',e=>{if(e.key===KEY||e.key===SK2||e.key===PK||e.key===null)load();if(e.key===KK||e.key===null)kload()});
@@ -680,6 +691,7 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===SK2||e.key===PK||e.key===
 try{if(store&&!store.getItem('subsc.m1')){const n=read(),f=s=>s.cat==='その他'&&/keiba|pakara|競馬/i.test(s.name);if(n.some(f))write(n.map(s=>f(s)?{...s,cat:'競馬'}:s));store.setItem('subsc.m1','1')}}catch{}
 go((()=>{try{return store?.getItem('subsc.tab')==='k'?'k':'s'}catch{return's'}})());kload();load();last();
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+bask();
 navigator.storage?.persist?.().catch(()=>{});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
