@@ -145,6 +145,19 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 #klist h3{margin:10px 0 0;font-size:14px;color:var(--sub)}
 .in{color:light-dark(#0b6b57,#6fd3b5)}
 #kst{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:400}#kst select{width:auto;height:44px;padding:0 10px;font-size:16px}
+/* 家計簿のカレンダー */
+#kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:6px 0 0;border:solid var(--line);border-width:1px 0 0 1px}
+#kcal>*{border:solid var(--line);border-width:0 1px 1px 0}
+#kcal .w{text-align:center;font-size:11px;color:var(--sub);line-height:18px}
+#kcal button{display:grid;grid-template-rows:14px 12px 12px;align-content:start;height:44px;margin:0;padding:2px 2px 0;background:none;color:inherit;font:inherit;font-size:10px;line-height:12px;text-align:end;cursor:pointer;border-radius:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#kcal b{font-size:11px;font-weight:400;line-height:13px;text-align:start;justify-self:start;padding:0 2px}
+#kcal i{font-style:normal;grid-row:2}#kcal i.in{grid-row:3}
+#kcal .h{color:light-dark(#b3123f,#ff8fab)}#kcal .s{color:light-dark(#1f5fbf,#8ab8ff)}
+#kcal .t b{background:var(--teal);color:#fff;border-radius:3px;font-weight:700}
+#kcal [aria-pressed=true]{background:var(--field);box-shadow:inset 0 0 0 2px var(--claret)}
+#kcal button:focus-visible{outline-offset:-3px}
+@media(max-width:360px){#kcal button{font-size:9px;padding-inline:1px}}
+#kday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;line-height:1.35}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p></div></header>
 <main>
@@ -153,13 +166,14 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 <section class="sx" id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p></section>
 <section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section class="kx" id="ks" hidden><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
+<div id="kcal" role="group" aria-label="日ごとの収入と支出"></div><div id="kday" hidden><span id="kdt"></span><button class="btn sm" id="kall">月全体へ</button></div>
 <div class="kb"><small id="kr"></small><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div>
 <ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><label id="kst">月の始まり<select id="ksd"></select></label></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスクと家計簿をまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
 <button class="btn main sx" id="add" disabled hidden>サブスクを登録</button>
 <button class="btn main kx" id="kadd" hidden>記録する</button>
-<nav id="tabs" aria-label="画面の切り替え"><button data-t="s">サブスク</button><button data-t="k">家計簿</button></nav>
+<nav id="tabs" aria-label="画面の切り替え"><button data-t="k">家計簿</button><button data-t="s">サブスク</button></nav>
 <dialog id="kdlg" aria-labelledby="kt"><form id="kf" novalidate><h2 id="kt" tabindex="-1">記録する</h2>
 <div class="seg"><label><input type="radio" name="kty" id="k0" checked>支出</label><label><input type="radio" name="kty" id="k1">収入</label></div>
 <div class="pair"><div><label for="kam">金額(円)</label><input id="kam" inputmode="numeric" autocomplete="off"></div><div><label for="kd">日付</label><input type="date" id="kd"></div></div>
@@ -345,14 +359,14 @@ $('icl').onclick=()=>$('idlg').close();
 $('chk').onclick=()=>check($('txt').value);
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
 const take=rep=>{const u={};try{const old=now(),ids=new Set(got.map(g=>g.id));
-  if(gk){const o=know();kwrite(rep?{start:gk.start,cats:gk.cats,reg:gk.reg,items:gk.items}:kmerge(o,gk));u.kall=o;kym=kof(iso(today()));kdraw()}
+  if(gk){const o=know();kwrite(rep?{start:gk.start,cats:gk.cats,reg:gk.reg,items:gk.items}:kmerge(o,gk));u.kall=o;kday='';kym=kof(iso(today()));kdraw()}
   if(got.length){write(rep?got:old.filter(x=>!ids.has(x.id)).concat(got));u.all=old}
   $('idlg').close();if(gk&&!got.length)go('k');toast(got.length+(gk?gk.items.length:0)+'件を読み込みました',u)}catch{try{if(u.kall)kwrite(u.kall)}catch{}ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 // ---- 家計簿(記録は kakeibo.v1 に保存。月は「始まりの日」から翌月の前日まで) ----
 const KK='kakeibo.v1',DC=[['食費','#ff8700'],['日用品','#00b547'],['交通費','#a9673c'],['住居費','#ffa400'],['光熱費','#09ceff'],['通信費','#696969'],['娯楽','#1638a7'],['交際費','#ffd500'],['医療費','#61e396'],['教育費','#ff4950'],['その他','#888888']],DI=[['給料','#4eb46a'],['賞与','#ff2e00'],['臨時収入','#f98bbe'],['その他','#888888']];
 const kinit=()=>({start:1,cats:[...DC.map((c,i)=>({id:'e'+i,name:c[0],type:0,color:c[1]})),...DI.map((c,i)=>({id:'i'+i,name:c[0],type:1,color:c[1]}))],reg:[],items:[]});
-let K=kinit(),kok=false,kem=false,kedit=null,kym='';
+let K=kinit(),kok=false,kem=false,kedit=null,kym='',kday='';
 const kread=()=>{const t=store.getItem(KK);if(!t)return kinit();const v=JSON.parse(t),c=kclean(v);if(!c||c.bad)throw Error('kake');delete c.bad;return c};
 const know=()=>store?kread():K;
 // ---- 毎月の自動記録(設定は reg。1年先までの記録を作り、作り終えた月を last に残す) ----
@@ -360,8 +374,9 @@ const know=()=>store?kread():K;
 const hb=d=>{const y=d.getFullYear(),m=d.getMonth()+1,g=d.getDate(),w=d.getDay(),n=Math.ceil(g/7),k=y-1980,q=Math.floor(k/4);
   return['1/1','2/11','2/23','4/29','5/3','5/4','5/5','8/11','11/3','11/23'].includes(m+'/'+g)||w===1&&(m===1&&n===2||m===7&&n===3||m===9&&n===3||m===10&&n===2)||m===3&&g===Math.floor(20.8431+.242194*k)-q||m===9&&g===Math.floor(23.2488+.242194*k)-q};
 const mv=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-const off=d=>{const m=d.getMonth()+1,g=d.getDate(),w=d.getDay();if(w===0||w===6||hb(d)||m===12&&g===31||m===1&&g<4)return true;
+const hd=d=>{if(hb(d))return true;
   if(hb(mv(d,-1))&&hb(mv(d,1)))return true;for(let x=mv(d,-1);hb(x);x=mv(x,-1))if(!x.getDay())return true;return false};
+const off=d=>{const m=d.getMonth()+1,g=d.getDate();return d.getDay()%6===0||hd(d)||m===12&&g===31||m===1&&g<4};
 const rnom=(r,q)=>{const[y,m]=q.split('-').map(Number);return new Date(y,m-1,Math.min(r.day,new Date(y,m,0).getDate()))};
 const rday=(r,q)=>{let d=rnom(r,q);if(r.hol)while(off(d))d=mv(d,r.hol===2?1:-1);return iso(d)};
 const rid=(r,q)=>'r'+r.id+'-'+q.replace('-','');
@@ -376,28 +391,38 @@ const kmerge=(o,g)=>{const ids=new Set(g.items.map(x=>x.id)),mp=new Map,rest=o.i
 const kof=d=>{const[y,m,g]=d.split('-').map(Number),n=new Date(y,m-1-(g<K.start?1:0),1);return iso(n).slice(0,7)};
 const kmv=(q,n)=>{const[y,m]=q.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
 const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+const WD='日月火水木金土',sg=n=>(n>0?'+':'')+yen(n),cy=n=>n<1e5?n.toLocaleString('ja-JP'):(n<1e6?Math.round(n/1e3)/10:Math.round(n/1e4).toLocaleString('ja-JP'))+'万'; // マスに収まるよう10万円から縮める
+// 月の始まりから終わりまでを、月曜始まりで並べる。上が支出、下が収入
+const kcal=(l,a,b,td)=>{const g={};for(const x of l){const q=g[x.date]??=[0,0,0];q[x.type]+=x.amount;q[2]++}
+  let o=[...'月火水木金土日'].map(w=>`<span class="w ${w==='土'?'s':w==='日'?'h':''}">${w}</span>`).join('')+'<span></span>'.repeat((parse(a).getDay()+6)%7),n=(parse(a).getDay()+6)%7;
+  for(let d=parse(a),i=iso(d);i<=b;d=mv(d,1),i=iso(d),n++){const q=g[i]||[0,0,0],e=d.getDate();
+    o+=`<button data-d="${i}" class="${i===td?'t':''}" aria-pressed="${i===kday}" aria-label="${md(i)} ${WD[d.getDay()]}曜日 支出${yen(q[0])} 収入${yen(q[1])}"><b class="${hd(d)||!d.getDay()?'h':d.getDay()===6?'s':''}">${i===a||e===1?md(i):e}</b>${q[0]?`<i>${cy(q[0])}</i>`:''}${q[1]?`<i class="in">+${cy(q[1])}</i>`:''}</button>`}
+  $('kcal').innerHTML=o+'<span></span>'.repeat((7-n%7)%7)};
 function kdraw(){
   $('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
   const td=iso(today()),cur=kof(td);kym=kym||cur;let lo=cur<kym?cur:kym,hi=cur>kym?cur:kym;for(const x of K.items){const q=kof(x.date);if(q<lo)lo=q;if(q>hi)hi=q}
   let o='';for(let q=lo;q<=hi;q=kmv(q,1))o+=`<option value="${q}">${q.slice(0,4)}年${+q.slice(5)}月</option>`;$('km').innerHTML=o;$('km').value=kym;
   const a=kym+'-'+String(K.start).padStart(2,'0'),e=parse(kmv(kym,1)+'-'+String(K.start).padStart(2,'0')),b=iso(new Date(e.getFullYear(),e.getMonth(),e.getDate()-1));
   const l=K.items.filter(x=>x.date>=a&&x.date<=b).sort((x,y)=>y.date.localeCompare(x.date)||x.type-y.type||y.amount-x.amount),t=[0,0];for(const x of l)t[x.type]+=x.amount;
-  $('kout').textContent=yen(t[0]);$('kin').textContent='収入 '+yen(t[1]);$('kdiff').textContent='差引 '+(t[1]>t[0]?'+':'')+yen(t[1]-t[0]);
+  if(kday<a||kday>b)kday='';kcal(l,a,b,td);const u=kday?[0,0]:t,ls=kday?l.filter(x=>x.date===kday):l;if(kday)for(const x of ls)u[x.type]+=x.amount;
+  $('kday').hidden=!kday;if(kday)$('kdt').innerHTML=`<b>${md(kday)}(${WD[parse(kday).getDay()]})</b> 収支 ${sg(u[1]-u[0])}<br><small>支出 ${yen(u[0])} / 収入 ${yen(u[1])}</small>`;
+  $('kout').textContent=yen(t[0]);$('kin').textContent='収入 '+yen(t[1]);$('kdiff').textContent='収支 '+sg(t[1]-t[0]);
   $('kr').textContent=(kym===cur?'今月 ':'')+md(a)+'〜'+md(b)+'・'+l.length+'件';$('kmode').textContent=kem?'完了':'編集';$('kmode').setAttribute('aria-pressed',kem);
   const cm=new Map(K.cats.map(c=>[c.id,c])),cn=x=>cm.get(x.cat)||{name:'未分類',color:'#666666'},v=$('kvC').checked;$('kmode').hidden=v;
-  $('kno').hidden=!!l.length;$('kno').textContent=K.items.length?'この月の記録はありません。':'まだ記録がありません。過去データは、下のボタンから前の家計簿アプリのCSVファイルを選ぶと入ります。';$('kimp').hidden=!!K.items.length;
-  if(v)$('klist').innerHTML=[0,1].map(y=>{const g=new Map;for(const x of l)if(x.type===y){const c=cn(x),p=g.get(c.id)||{c,s:0,n:0};p.s+=x.amount;p.n++;g.set(c.id,p)}
-    return g.size?`<li><h3>${y?'収入':'支出'}</h3></li>`+[...g.values()].sort((p,q)=>q.s-p.s).map(p=>`<li class="row c"><span class="n kk" style="--k:${p.c.color}">${esc(p.c.name)}<small>${p.n}件</small></span><span class="p ${y?'in':''}">${yen(p.s)}<small>${t[y]?Math.round(p.s/t[y]*100):0}%</small></span></li>`).join(''):''}).join('');
-  else{const w=kem?'button':'div';$('klist').innerHTML=l.map(x=>{const c=cn(x),d=parse(x.date);return`<li><${w} class="row" data-id="${esc(x.id)}"><span class="d"><b>${md(x.date)}</b><small>${'日月火水木金土'[d.getDay()]}</small></span><span class="n kk" style="--k:${c.color}">${esc(x.memo||c.name)}<small>${[x.memo?esc(c.name):'',x.date>td?'予定':''].filter(Boolean).join('・')}</small></span><span class="p ${x.type?'in':''}">${x.type?'+':''}${yen(x.amount)}</span></${w}></li>`}).join('')}
+  $('kno').hidden=!!ls.length;$('kno').textContent=K.items.length?(kday?'この日':'この月')+'の記録はありません。':'まだ記録がありません。過去データは、下のボタンから前の家計簿アプリのCSVファイルを選ぶと入ります。';$('kimp').hidden=!!K.items.length;
+  if(v)$('klist').innerHTML=[0,1].map(y=>{const g=new Map;for(const x of ls)if(x.type===y){const c=cn(x),p=g.get(c.id)||{c,s:0,n:0};p.s+=x.amount;p.n++;g.set(c.id,p)}
+    return g.size?`<li><h3>${y?'収入':'支出'}</h3></li>`+[...g.values()].sort((p,q)=>q.s-p.s).map(p=>`<li class="row c"><span class="n kk" style="--k:${p.c.color}">${esc(p.c.name)}<small>${p.n}件</small></span><span class="p ${y?'in':''}">${yen(p.s)}<small>${u[y]?Math.round(p.s/u[y]*100):0}%</small></span></li>`).join(''):''}).join('');
+  else{const w=kem?'button':'div';$('klist').innerHTML=ls.map(x=>{const c=cn(x),d=parse(x.date);return`<li><${w} class="row" data-id="${esc(x.id)}"><span class="d"><b>${md(x.date)}</b><small>${WD[d.getDay()]}</small></span><span class="n kk" style="--k:${c.color}">${esc(x.memo||c.name)}<small>${[x.memo?esc(c.name):'',x.date>td?'予定':''].filter(Boolean).join('・')}</small></span><span class="p ${x.type?'in':''}">${x.type?'+':''}${yen(x.amount)}</span></${w}></li>`}).join('')}
   $('ksd').value=K.start;$('kreg').textContent='毎月'+(K.reg.length||'');
 }
+$('kcal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;kday=kday===d?'':d;kdraw();$('kcal').querySelector(`[data-d="${d}"]`)?.focus({preventScroll:true})};$('kall').onclick=()=>{kday='';kdraw()};
 $('ksd').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
 $('ksd').onchange=()=>{const v=+$('ksd').value;try{const k=know();kym='';kwrite({...k,start:v})}catch{toast('保存できませんでした')}};
 $('km').onchange=()=>{kym=$('km').value;kdraw()};$('kprev').onclick=()=>{kym=kmv(kym,-1);kdraw()};$('knext').onclick=()=>{kym=kmv(kym,1);kdraw()};
 $('kvL').onchange=$('kvC').onchange=()=>{kem=false;kdraw()};$('kmode').onclick=()=>{kem=!kem;kdraw()};
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
-const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:iso(today());$('kme').value=x?x.memo:'';
+const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:kday||iso(today());$('kme').value=x?x.memo:'';
   $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'毎月の自動記録の設定を開く':'これを毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
@@ -406,11 +431,11 @@ $('kf').onsubmit=e=>{e.preventDefault();const p=$('kam').value.normalize('NFKC')
   if(!/^\d{1,9}$/.test(p))return kfail('金額を0以上の整数で入れてください。',$('kam'));
   if(!day($('kd').value))return kfail('日付を選んでください。',$('kd'));if(!$('kc').value)return kfail('カテゴリを選んでください。',$('kc'));
   const x={id:kedit||id(),...(K.items.find(y=>y.id===kedit)?.rg?{rg:K.items.find(y=>y.id===kedit).rg,fx:1}:{}),date:$('kd').value,amount:+p,type:$('k1').checked?1:0,cat:$('kc').value,memo:$('kme').value.trim()};
-  try{const k=know();kym=kof(x.date);kwrite({...k,items:k.items.filter(y=>y.id!==x.id).concat(x)});$('kdlg').close();toast(kedit?'変更を保存しました':'記録しました')}catch{kfail('この端末に保存できませんでした。もう一度押してください。')}};
+  try{const k=know();kym=kof(x.date);if(kday!==x.date)kday='';kwrite({...k,items:k.items.filter(y=>y.id!==x.id).concat(x)});$('kdlg').close();toast(kedit?'変更を保存しました':'記録しました')}catch{kfail('この端末に保存できませんでした。もう一度押してください。')}};
 $('kdel').onclick=()=>{try{const k=know();kwrite({...k,items:k.items.filter(y=>y.id!==kedit)});$('kdlg').close();toast('削除しました',{kall:k})}catch{kfail('削除できませんでした。もう一度押してください。')}};
 const kauto=()=>{if(!kok)return;try{const k=know();if(kgen(k)!==k)kwrite(k)}catch{}};
 const kload=()=>{try{K=know();kok=true;$('kerr0')?.remove();kdraw();kauto()}catch{kok=false;kdraw();if(!$('kerr0'))$('ks').insertAdjacentHTML('beforebegin','<p id="kerr0" class="kx err">家計簿のデータを読み込めませんでした。データはそのまま残してあります。</p>')}};
-const dn=d=>d>30?'月末':d+'日',WD='日月火水木金土',fday=d=>{const x=parse(d);return x.getFullYear()+'/'+(x.getMonth()+1)+'/'+x.getDate()+'('+WD[x.getDay()]+')'};
+const dn=d=>d>30?'月末':d+'日',fday=d=>{const x=parse(d);return x.getFullYear()+'/'+(x.getMonth()+1)+'/'+x.getDate()+'('+WD[x.getDay()]+')'};
 const rdraw=()=>{const td=iso(today()),cm=new Map(K.cats.map(c=>[c.id,c]));$('rlist').innerHTML=K.reg.map((r,i)=>({r,i})).sort((a,b)=>a.r.day-b.r.day||a.i-b.i).map(({r})=>{const c=cm.get(r.cat)||{name:'未分類',color:'#666666'},n=K.items.filter(x=>x.rg===r.id&&x.date>=td).map(x=>x.date).sort()[0];
   return`<li><button class="row c" data-id="${esc(r.id)}"><span class="n kk" style="--k:${c.color}">${esc(r.memo||c.name)}<small>毎月${r.day>30?'末':dn(r.day)}・${n?'次は '+fday(n):r.end&&(r.end<td||r.last)?'終了':fday(rday(r,r.from))+'から'}</small></span><span class="p ${r.type?'in':''}">${r.type?'+':''}${yen(r.amount)}</span></button></li>`}).join('')||'<li><p>まだありません。「新しく追加」から登録するか、家計簿の「編集」で記録を開き、「これを毎月の自動記録にする」を押してください。</p></li>'};
 let fid=null,fmin='';
