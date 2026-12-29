@@ -233,7 +233,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <p id="kau" hidden><small>毎月の自動記録で入った分です。ここで直すと、この1回だけ変わります。</small></p>
 <div class="drow"><button type="button" class="btn" id="krep" hidden></button><button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button></div>
 <div class="act"><button type="button" class="btn" id="kcancel">キャンセル</button><button class="btn main" id="ksave">保存</button></div></form></dialog>
-<dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。</small></p>
+<dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。終わる日を過ぎたものは、このリストから自動で消えます(記録は残ります)。</small></p>
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
 <button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></dialog>
@@ -467,7 +467,9 @@ const rday=(r,q)=>{let d=rnom(r,q);if(r.hol)while(off(d))d=mv(d,r.hol===2?1:-1);
 const rid=(r,q)=>'r'+r.id+'-'+q.replace('-','');
 const kgen=k=>{const lim=kmv(iso(today()).slice(0,7),12),has=new Set(k.items.map(x=>x.id)),add=[];
   const reg=k.reg.map(r=>{let q=r.last?kmv(r.last,1):r.from,last=r.last;for(;q<=lim&&!(r.end&&iso(rnom(r,q))>r.end);q=kmv(q,1)){const i=rid(r,q);if(!has.has(i))add.push({id:i,date:rday(r,q),amount:r.amount,type:r.type,cat:r.cat,memo:r.memo,rg:r.id});last=q}return last===r.last?r:{...r,last}});
-  return reg.some((r,i)=>r!==k.reg[i])?{...k,reg,items:k.items.concat(add)}:k};
+  // 終わる日を過ぎ、これからの予定もなくなった自動記録は、リストから外す。家計簿の記録は残す
+  const td=iso(today()),items=add.length?k.items.concat(add):k.items,on=new Set(items.filter(x=>x.rg&&x.date>=td).map(x=>x.rg)),live=reg.filter(r=>!(r.end&&r.end<td&&!on.has(r.id)));
+  return live.length<reg.length||reg.some((r,i)=>r!==k.reg[i])?{...k,reg:live,items}:k};
 const kwrite=v=>{v=kgen(v);if(store)store.setItem(KK,JSON.stringify(v));K=v;kdraw()};
 // 読み込みのとき、番号か名前が同じカテゴリは1つにまとめる。自分で変えた名前・色・並び順は残し、使っていない最初からのカテゴリは入れ替える
 const kmerge=(o,g)=>{const ids=new Set(g.items.map(x=>x.id)),rest=o.items.filter(x=>!ids.has(x.id)),gr=new Set(g.reg.map(x=>x.id)),rr=o.reg.filter(x=>!gr.has(x.id)),used=new Set(rest.concat(rr).map(x=>x.cat)),df=kinit().cats,
