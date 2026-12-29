@@ -171,10 +171,10 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #kfix{overflow-x:clip}#kview{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #kview.go{transition:transform .18s ease-out}
 #kr{display:block;margin-top:4px}#klist h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
-/* 年間。12か月を1マスずつ並べ、押すとその月へ移る */
+/* 年間。12か月を1マスずつ並べ、押すと明細のその月まで動く */
 #kyr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:4px -16px 0;border-top:1px solid var(--line)}
-#kyr button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-content:center;height:54px;margin:0;padding:0 6px;border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;background:none;color:inherit;font:inherit;font-size:11px;line-height:15px;text-align:start;cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
-#kyr button:nth-child(3n){border-inline-end:0}#kyr button:active{background:var(--field)}#kyr button:focus-visible{outline-offset:-3px}
+#kyr>*{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-content:center;height:54px;margin:0;padding:0 6px;border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;background:none;color:inherit;font:inherit;font-size:11px;line-height:15px;text-align:start;font-variant-numeric:tabular-nums;white-space:nowrap}
+#kyr>:nth-child(3n){border-inline-end:0}#kyr button{cursor:pointer}#kyr button:active{background:var(--field)}#kyr button:focus-visible{outline-offset:-3px}
 #kyr b{font-size:13px;justify-self:start}#kyr .t b{background:var(--teal);color:#fff;border-radius:3px;padding:0 3px;margin-inline-start:-3px}#kyr small{font-size:10px;color:var(--sub)}
 #kyr i{font-style:normal;text-align:end;font-size:min(12px,calc((100vw/3 - 52px)/(var(--n)*.66)))}#kyr b+i{font-weight:700}#kyr .e i{grid-column:2;font-weight:400;color:var(--sub)}
 /* カテゴリ別の円グラフ。色はカテゴリの色、名前と割合は横に並べる */
@@ -500,7 +500,7 @@ const kcal=(l,a,b,td)=>{const g={};for(const x of l){const q=g[x.date]??=[0,0,0]
   $('kcal').innerHTML=o+'<span></span>'.repeat((7-n%7)%7)};
 // 年間のマス。その年の1月から12月まで、右上に収支、その下に支出と収入を出す
 const kyr=(l,yr,cur)=>{const g={};for(const x of l){const q=g[kof(x.date)]??=[0,0,0];q[x.type]+=x.amount;q[2]++}
-  $('kyr').innerHTML=Array.from({length:12},(_,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),q=g[m],c=(m===cur?'t':'')+(q?'':' e');return`<button type="button" data-m="${m}" class="${c}" aria-label="${i+1}月 ${q?'収支'+sg(q[1]-q[0])+' 支出'+yen(q[0])+' 収入'+yen(q[1]):'記録なし'}"><b>${i+1}月</b>${q?'<i '+cs((q[1]>q[0]?'+':'')+cy(q[1]-q[0]))+'<small>支出</small><i '+cs(cy(q[0]))+'<small>収入</small><i class="in" '+cs(cy(q[1])):'<i '+cs('–')}</button>`}).join('')};
+  $('kyr').innerHTML=Array.from({length:12},(_,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),q=g[m],c=(m===cur?'t':'')+(q?'':' e');const el=q?'button':'div';return`<${el} data-m="${m}" class="${c}" ${q?'type="button"':'role="img"'} aria-label="${i+1}月 ${q?'収支'+sg(q[1]-q[0])+' 支出'+yen(q[0])+' 収入'+yen(q[1]):'記録なし'}"><b>${i+1}月</b>${q?'<i '+cs((q[1]>q[0]?'+':'')+cy(q[1]-q[0]))+'<small>支出</small><i '+cs(cy(q[0]))+'<small>収入</small><i class="in" '+cs(cy(q[1])):'<i '+cs('–')}</${el}>`}).join('')};
 const kstep=n=>{kym=kmv(kym,$('kvY').checked?n*12:n);kdraw()}; // 前後へ。年間のときは1年ずつ
 function kdraw(){
   $('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
@@ -520,18 +520,20 @@ function kdraw(){
   $('kno').hidden=!!ls.length;$('kno').textContent=K.items.length?'この'+(Y?'年':'月')+'の記録はありません。':'まだ記録がありません。過去データは、下のボタンから前の家計簿アプリのCSVファイルを選ぶと入ります。';$('kimp').hidden=!!K.items.length;
   if(v)$('klist').innerHTML=[0,1].map(y=>{const g=new Map;for(const x of ls)if(x.type===y){const c=cn(x),p=g.get(c.id)||{c,s:0,n:0};p.s+=x.amount;p.n++;g.set(c.id,p)}
     return g.size?`<li><h3>${y?'収入':'支出'}</h3></li>`+[...g.values()].sort((p,q)=>q.s-p.s).map(p=>`<li class="row c"><span class="n kk" style="--k:${p.c.color}">${esc(p.c.name)}<small>${p.n}件</small></span><span class="p ${y?'in':''}">${yen(p.s)}<small>${u[y]?Math.round(p.s/u[y]*100):0}%</small></span></li>`).join(''):''}).join('');
-  else{const w=kem?'button':'div';let pm='';$('klist').innerHTML=ls.map(x=>{const c=cn(x),d=parse(x.date),m=Y?kof(x.date):'',hm=m!==pm?`<li><h3 class="m">${+m.slice(5)}月</h3></li>`:'';pm=m;return hm+`<li><${w} class="row" data-id="${esc(x.id)}" data-on="${x.date}"><span class="d"><b>${md(x.date)}</b><small>${WD[d.getDay()]}</small></span><span class="n kk" style="--k:${c.color}">${esc(x.memo||c.name)}<small>${[x.memo?esc(c.name):'',x.date>td?'予定':''].filter(Boolean).join('・')}</small></span><span class="p ${x.type?'in':''}">${x.type?'+':''}${yen(x.amount)}</span></${w}></li>`}).join('')}
+  else{const w=kem?'button':'div';let pm='';$('klist').innerHTML=ls.map(x=>{const c=cn(x),d=parse(x.date),m=Y?kof(x.date):'',hm=m!==pm?`<li><h3 class="m" data-on="${m}">${+m.slice(5)}月</h3></li>`:'';pm=m;return hm+`<li><${w} class="row" data-id="${esc(x.id)}" data-on="${x.date}"><span class="d"><b>${md(x.date)}</b><small>${WD[d.getDay()]}</small></span><span class="n kk" style="--k:${c.color}">${esc(x.memo||c.name)}<small>${[x.memo?esc(c.name):'',x.date>td?'予定':''].filter(Boolean).join('・')}</small></span><span class="p ${x.type?'in':''}">${x.type?'+':''}${yen(x.amount)}</span></${w}></li>`}).join('')}
   $('ksd').value=K.start;$('kreg').textContent='毎月'+(K.reg.length||'');
 }
 $('kp0').onchange=$('kp1').onchange=()=>{kps='';kdraw()};$('kpie').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,f=b.tagName==='BUTTON';kps=kps===k?'':k;kdraw();if(f)[...$('kpl').children].find(x=>x.dataset.k===k)?.focus({preventScroll:true})};
 $('ksd').innerHTML=Array.from({length:28},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
 $('ksd').onchange=()=>{const v=+$('ksd').value;try{const k=know();kym='';kwrite({...k,start:v})}catch{toast('保存できませんでした')}};
 // 記録のある日を押すと、下の明細をその日の所まで動かし、その日の行を少しの間だけ明るくする
-$('kcal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=[...$('klist').querySelectorAll(`[data-on="${b.dataset.d}"]`)];if(!l.length)return;
+const khit=k=>{const l=[...$('klist').querySelectorAll(`[data-on="${k}"]`)];if(!l.length)return;
   for(const x of $('klist').querySelectorAll('.hit'))x.classList.remove('hit');$('klist').offsetWidth;for(const x of l)x.classList.add('hit');
   l[0].scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('kcal').onclick=e=>{const b=e.target.closest('button');if(b)khit(b.dataset.d)};
 $('km').onchange=()=>{kym=$('km').value;kdraw()};$('ktd').onclick=()=>{kym=kof(iso(today()));kdraw();$('knext').focus({preventScroll:true})};$('kprev').onclick=()=>kstep(-1);$('knext').onclick=()=>kstep(1);
-$('kyr').onclick=e=>{const b=e.target.closest('button');if(!b)return;kym=b.dataset.m;$('kvM').checked=$('kvL').checked=true;kdraw();scrollTo(0,0);$('kvL').focus({preventScroll:true})};
+// 年間のマスを押すと、明細のその月の見出しまで動かす。続けて「月間」を押すとその月が出る
+$('kyr').onclick=e=>{const b=e.target.closest('button');if(!b)return;kym=b.dataset.m;kdraw();$('kyr').querySelector(`[data-m="${kym}"]`)?.focus({preventScroll:true});khit(kym)};
 $('kvM').onchange=$('kvY').onchange=()=>kdraw();$('kvL').onchange=$('kvC').onchange=()=>{kem=false;kdraw()};$('kmode').onclick=()=>{kem=!kem;kdraw()};
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
