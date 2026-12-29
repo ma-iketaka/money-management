@@ -172,6 +172,10 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 /* カレンダーを横になぞると月が変わる */
 #kfix{overflow-x:clip}#kcal{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #kcal.go{transition:transform .18s ease-out}
+/* 削除は小さく、やめるは大きく。削除の前に確認の画面を出す */
+.act{grid-template-columns:1fr 1fr}
+.btn.dl:not([hidden]){display:block;width:auto!important;min-height:36px!important;margin:22px 0 0 auto!important;padding:4px 12px!important;border:1px solid var(--claret)!important;color:var(--claret);font-size:13px}
+#ydlg{margin:auto;width:calc(100% - 40px);max-width:400px;border-radius:14px;padding:18px}#ydlg p{margin:10px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
@@ -208,9 +212,11 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <p id="kerr" class="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="kcancel">やめる</button><button class="btn main" id="ksave">保存</button></div>
 <p id="kau" hidden><small>毎月の自動記録で入った分です。ここで直すと、この1回だけ変わります。</small></p>
-<button type="button" class="btn wide" id="krep" hidden></button><button type="button" class="btn wide" id="kdel" hidden>この記録を削除</button></form></dialog>
+<button type="button" class="btn wide" id="krep" hidden></button><button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button></form></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。</small></p>
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
+<dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
+<button class="btn main wide" id="yno">削除しないで戻る</button><button class="btn dl" id="yok"></button></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
 <ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
@@ -220,7 +226,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <label for="ccol">ほかの色を選ぶ</label><input type="color" id="ccol">
 <p id="cerr" class="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cecl">やめる</button><button class="btn main">保存</button></div>
-<div id="cdb" hidden><div id="cmvb"><label for="cmv" id="cml">削除するときの、記録の移し先</label><select id="cmv"></select></div><button type="button" class="btn wide" id="cdel">このカテゴリを削除</button></div></form></dialog>
+<div id="cdb" hidden><div id="cmvb"><label for="cmv" id="cml">削除するときの、記録の移し先</label><select id="cmv"></select></div><button type="button" class="btn dl" id="cdel">このカテゴリを削除</button></div></form></dialog>
 <dialog id="fdlg" aria-labelledby="ft"><form id="ff" novalidate><h2 id="ft" tabindex="-1">毎月の自動記録を追加</h2>
 <div class="seg"><label><input type="radio" name="fty" id="f0" checked>支出</label><label><input type="radio" name="fty" id="f1">収入</label></div>
 <label for="fme">内容</label><input id="fme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off">
@@ -229,7 +235,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <div class="pair"><div><label for="fs">始める月</label><select id="fs"></select></div><div><label for="fe">終わる日 <small>(任意)</small></label><input type="date" id="fe"></div></div>
 <p id="fp" role="status"></p><p id="ferr" class="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="fcancel">やめる</button><button class="btn main" id="fsave">保存</button></div>
-<button type="button" class="btn wide" id="fdel" hidden>この自動記録をやめる</button></form></dialog>
+<button type="button" class="btn dl" id="fdel" hidden>この自動記録をやめる</button></form></dialog>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
 <div id="i1"><label for="file">ファイルを選ぶ</label><input type="file" id="file" accept=".json,.txt,.csv,application/json,text/plain,text/csv">
 <label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
@@ -250,7 +256,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
 <p id="err" role="alert" hidden></p>
 <div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
-<button type="button" class="btn" id="del" hidden>この登録を削除</button>
+<button type="button" class="btn dl" id="del" hidden>この登録を削除</button>
 </form></dialog>
 <script>
 {
@@ -349,7 +355,12 @@ $('f').onsubmit=e=>{e.preventDefault();
   try{put({id:edit||id(),name,price:+p,cycle:v.cy,date:old&&v.date===shown?old.date:v.date,cat:v.cat,memo:old&&old.memo||'',url:u,end:v.end,pay:v.pay});$('dlg').close();toast(old?'変更を保存しました':'登録しました')}
   catch{fail('この端末に保存できませんでした。もう一度押してください。')}
   $('save').disabled=false};
-$('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
+// 削除の確認。はじめは「戻る」を選んだ状態にし、続けて2回押しても削除されないよう少し待つ
+let yf=null,yw=0;const ask=(t,b,o,f)=>{$('yt').textContent=t;$('yb').textContent=b;$('yok').textContent=o;yf=f;$('yok').disabled=true;clearTimeout(yw);yw=setTimeout(()=>{$('yok').disabled=false},500);$('ydlg').showModal();$('yno').focus()};
+$('yno').onclick=()=>$('ydlg').close();$('ydlg').onclose=()=>{yf=null};
+$('yok').onclick=()=>{const f=yf;$('ydlg').close();f?.()};
+$('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();ask('このサブスクを削除しますか?',s.name+'\n'+yen(s.price)+'('+(s.cycle===12?'年払い':'月払い')+')','削除する',del)};
+const del=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
   $('del').disabled=true;try{drop(s.id);$('dlg').close();toast('削除しました',s)}catch{fail('削除できませんでした。もう一度押してください。')}$('del').disabled=false};
 $('undo').onclick=()=>{const s=gone;if(!s)return;try{if(s.sc)scwrite(s.sc);if(s.pc)pcwrite(s.pc);if(s.kall)kwrite(s.kall);if(s.all)write(s.all);else if(!s.kall)put(s);toast('元に戻しました')}catch{toast('元に戻せませんでした',s)}};
 // ---- バックアップ ----
@@ -493,7 +504,8 @@ $('kf').onsubmit=e=>{e.preventDefault();const p=$('kam').value.normalize('NFKC')
   if(!day($('kd').value))return kfail('日付を選んでください。',$('kd'));if(!$('kc').value)return kfail('カテゴリを選んでください。',$('kc'));
   const x={id:kedit||id(),...(K.items.find(y=>y.id===kedit)?.rg?{rg:K.items.find(y=>y.id===kedit).rg,fx:1}:{}),date:$('kd').value,amount:+p,type:$('k1').checked?1:0,cat:$('kc').value,memo:$('kme').value.trim()};
   try{const k=know();kym=kof(x.date);if(kday!==x.date)kday='';kwrite({...k,items:k.items.filter(y=>y.id!==x.id).concat(x)});$('kdlg').close();toast(kedit?'変更を保存しました':'記録しました')}catch{kfail('この端末に保存できませんでした。もう一度押してください。')}};
-$('kdel').onclick=()=>{try{const k=know();kwrite({...k,items:k.items.filter(y=>y.id!==kedit)});$('kdlg').close();toast('削除しました',{kall:k})}catch{kfail('削除できませんでした。もう一度押してください。')}};
+$('kdel').onclick=()=>{const x=K.items.find(y=>y.id===kedit);if(!x)return $('kdlg').close();const c=K.cats.find(c=>c.id===x.cat)?.name||'未分類';ask('この記録を削除しますか?',fday(x.date)+'\n'+(x.memo||c)+'\n'+(x.type?'収入 ':'支出 ')+yen(x.amount),'削除する',kdel)};
+const kdel=()=>{try{const k=know();kwrite({...k,items:k.items.filter(y=>y.id!==kedit)});$('kdlg').close();toast('削除しました',{kall:k})}catch{kfail('削除できませんでした。もう一度押してください。')}};
 const kauto=()=>{if(!kok)return;try{const k=know();if(kgen(k)!==k)kwrite(k)}catch{}};
 const kload=()=>{try{K=know();kok=true;$('kerr0')?.remove();kdraw();kauto()}catch{kok=false;kdraw();if(!$('kerr0'))$('ks').insertAdjacentHTML('beforebegin','<p id="kerr0" class="kx err">家計簿のデータを読み込めませんでした。データはそのまま残してあります。</p>')}};
 const dn=d=>d>30?'月末':d+'日',fday=d=>{const x=parse(d);return x.getFullYear()+'/'+(x.getMonth()+1)+'/'+x.getDate()+'('+WD[x.getDay()]+')'};
@@ -529,7 +541,8 @@ $('ff').onsubmit=e=>{e.preventDefault();const memo=$('fme').value.trim(),p=$('fa
   if(end&&end<iso(rnom(r,q)))return ffail('終わる日は、最初の記録より後の日にしてください。',$('fe'));
   const d=like(memo,type).map(y=>y.date).sort().pop();if(d&&d>=q+'-01'){const w=from({memo,type,amount:0,cat:'',date:d}).from;if(w>q){fmon(w);return ffail('同じ内容の記録が '+fday(d)+' まであります。二重にならないよう、始める月を次の月に変えました。よければ、もう一度「保存」を押してください。')}}
   try{const k=know(),n=kgen({...k,reg:k.reg.filter(x=>x.id!==r.id).concat(r),items:fid?fcut(k,fid):k.items});kwrite(n);$('fdlg').close();rdraw();toast(fid?'変更を保存しました':'毎月の自動記録に追加しました')}catch{ffail('この端末に保存できませんでした。もう一度押してください。')}};
-$('fdel').onclick=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
+$('fdel').onclick=()=>{const x=K.reg.find(y=>y.id===fid);if(!x)return $('fdlg').close();ask('この自動記録をやめますか?',x.memo+'\n毎月 '+yen(x.amount)+'\n\nこれからの予定'+(K.items.length-fcut(K,fid).length)+'件も消えます。過ぎた記録は残ります。','やめて予定を消す',fdel)};
+const fdel=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
 // ---- カレンダーを左になぞると次の月、右になぞると前の月 ----
 {const c=$('kcal'),slow=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,t0=0,dir='',dx=0,end=0;
   const put=(x,go)=>{c.classList.toggle('go',!!go&&!slow.matches);c.style.transform=x?`translateX(${x}px)`:''};
@@ -578,7 +591,8 @@ $('cef').onsubmit=e=>{e.preventDefault();const name=$('cnm').value.trim(),color=
 $('cdel').onclick=()=>{try{const l=G.list(),c=l.find(x=>x.id===ced),to=l.find(x=>x.id===$('cmv').value)||($('cmv').value&&G.none);if(!c)return $('cedlg').close();
   if(l.length<2)return cfail('最後の1つは削除できません。');
   if(G.used(c)&&!to){$('cmvb').hidden=false;return cfail('このカテゴリの'+G.w+'があります。移し先を選んでから、もう一度押してください。',$('cmv'))}
-  const n=G.count(c),u=G.del(c,to||c);$('cedlg').close();$('gdlg').close();toast(`「${c.name}」を削除しました`+(n?`(${n}件を移動)`:''),u)}catch{cfail('削除できませんでした。もう一度押してください。')}};
+  const n=G.count(c);ask('このカテゴリを削除しますか?',c.name+(n?'\n\n'+n+'件の'+G.w+'は「'+(to.name||'未設定')+'」に移ります。'+G.w+'は消えません。':''),'削除する',()=>cdel(c,to,n))}catch{cfail('削除できませんでした。もう一度押してください。')}};
+const cdel=(c,to,n)=>{try{const u=G.del(c,to||c);$('cedlg').close();$('gdlg').close();toast(`「${c.name}」を削除しました`+(n?`(${n}件を移動)`:''),u)}catch{cfail('削除できませんでした。もう一度押してください。')}};
 // 固定する部分の高さを測り、文字の折り返しや月の週数が変わっても合うようにする
 {const h=document.querySelector('header'),f=$('kfix'),m=()=>{const z=document.documentElement.style;z.setProperty('--hh',h.offsetHeight+'px');z.setProperty('--fh',f.offsetHeight+'px')};const o=new ResizeObserver(m);o.observe(h);o.observe(f);m()}
 const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC'])$(i).addEventListener('change',ktop);for(const i of ['ktd','kprev','knext','kcal','kall'])$(i).addEventListener('click',ktop);
