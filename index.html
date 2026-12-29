@@ -196,6 +196,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #yno{display:block;min-height:40px;margin:16px auto 0;min-width:127px;padding:4px 12px;font-size:13px}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+/* 設定とバックアップは編集モードのときだけ出す。記録がまだないときと、データを読めないときは、いつも出す */
+body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){display:none}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
 #glist{list-style:none;margin:8px 0 0;padding:0}
 #glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:stretch;border-bottom:1px solid var(--line)}
@@ -334,7 +336,7 @@ function draw(){
   const t=today(),r=items.map(s=>({...s,nx:next(s.date,s.cycle)}));
   for(const s of r)if(s.end&&iso(s.nx)>s.end){s.fin=true;s.nx=parse(s.end)} // もう支払いがない分は終了日を出す
   r.sort((a,b)=>a.nx-b.nx||a.name.localeCompare(b.name,'ja'));
-  $('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('lh').textContent=em?'押して編集':'更新日が近い順';
+  document.body.classList.toggle('vs',!em&&!!r.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('lh').textContent=em?'押して編集':'更新日が近い順';
   const m=r.reduce((x,s)=>x+s.price/s.cycle,0);
   $('month').textContent=yen(m);$('year').textContent='1年で '+yen(m*12);$('count').textContent=r.length+'件';
   $('has').hidden=!r.length;$('empty').hidden=!!r.length;$('add').disabled=false;$('add').hidden=!em&&!!r.length;
@@ -505,7 +507,7 @@ const kyr=(l,yr,cur)=>{const g={};for(const x of l){const q=g[kof(x.date)]??=[0,
   $('kyr').innerHTML=Array.from({length:12},(_,i)=>{const m=yr+'-'+String(i+1).padStart(2,'0'),q=g[m],c=(m===cur?'t':'')+(q?'':' e');const el=q?'button':'div';return`<${el} data-m="${m}" class="${c}" ${q?'type="button"':'role="img"'} aria-label="${i+1}月 ${q?'収支'+sg(q[1]-q[0])+' 支出'+yen(q[0])+' 収入'+yen(q[1]):'記録なし'}"><b>${i+1}月</b>${q?'<i '+cs((q[1]>q[0]?'+':'')+cy(q[1]-q[0]))+'<small>支出</small><i '+cs(cy(q[0]))+'<small>収入</small><i class="in" '+cs(cy(q[1])):'<i '+cs('–')}</${el}>`}).join('')};
 const kstep=n=>{kym=kmv(kym,$('kvY').checked?n*12:n);kdraw()}; // 前後へ。年間のときは1年ずつ
 function kdraw(){
-  $('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
+  document.body.classList.toggle('vk',kok&&!kem&&!!K.items.length);$('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
   const td=iso(today()),cur=kof(td);kym=kym||cur;let lo=cur<kym?cur:kym,hi=cur>kym?cur:kym;for(const x of K.items){const q=kof(x.date);if(q<lo)lo=q;if(q>hi)hi=q}
   const Y=$('kvY').checked,yr=kym.slice(0,4),mm=kym.slice(4);let o='';if(Y)for(let q=+lo.slice(0,4);q<=+hi.slice(0,4);q++)o+=`<option value="${q+mm}">${q}年</option>`;else for(let q=lo;q<=hi;q=kmv(q,1))o+=`<option value="${q}">${q.slice(0,4)}年${+q.slice(5)}月</option>`;$('km').innerHTML=o;$('km').value=kym;
   const a=(Y?yr+'-01':kym)+'-'+String(K.start).padStart(2,'0'),e=parse((Y?+yr+1+'-01':kmv(kym,1))+'-'+String(K.start).padStart(2,'0')),b=iso(new Date(e.getFullYear(),e.getMonth(),e.getDate()-1));
