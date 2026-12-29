@@ -130,7 +130,7 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 .sum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
-.kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
+.kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:6px 0}
 .kb .seg{gap:0;margin:0;flex:none;grid-template-columns:auto auto}.kb .seg label{white-space:nowrap;height:36px;padding:0 12px;font-size:13px;border-radius:0}.kb .seg label:first-child{border-radius:6px 0 0 6px}.kb .seg label:last-child{border-radius:0 6px 6px 0}.kb .seg label+label{border-inline-start:0}
 :is(#klist,#rlist){list-style:none;margin:0;padding:0}
 :is(#klist,#rlist) .row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:44px;padding:5px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;line-height:1.25;text-align:start}
@@ -153,7 +153,7 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 /* 家計簿は、カレンダーまでを固定して下だけ動かす(横向きなど縦が短い画面では固定しない) */
 #ks{display:contents}body[data-tab=k] main{padding-top:0}
 #kfix{margin-inline:-16px;padding:5px 16px 0;background:var(--bg)}
-@media(min-height:600px){
+@media(min-height:640px){
 html:has(body[data-tab=k]){overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px) + 8px) 0 130px}
 body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #kfix{position:sticky;top:var(--hh,0px);z-index:1}}
@@ -165,7 +165,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 /* カレンダーを横になぞると月が変わる */
 #kfix{overflow-x:clip}#kview{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #kview.go{transition:transform .18s ease-out}
-#kr{display:block;margin-top:4px}#klist h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
+#kr{display:block;margin-top:2px}#klist h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
 #klist small.ar::after{content:"";display:inline-block;width:6px;height:6px;margin-inline-start:7px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;rotate:45deg;translate:0 -3px}#klist [aria-expanded=true] small.ar::after{rotate:225deg;translate:0 1px}
 #klist [aria-expanded=true]{font-weight:700;border-bottom-color:var(--sub)}#klist .sub{padding-inline-start:16px}#klist .sub .row{min-height:38px;padding:3px 0}#klist .sub .p{font-weight:700}
 /* 一覧の文字は、上の合計と同じ大きさ(14px、小さい字は11px)にそろえる */
@@ -218,8 +218,9 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){disp
 <section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="ktd" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
 <div id="kview"><div id="kcal" role="group" aria-label="日ごとの収入と支出"></div>
 <div id="kyr" role="group" aria-label="月ごとの支出と収入" hidden></div>
-<div id="kpie" hidden><div id="kpg"></div><div class="kpr"><div class="seg"><label><input type="radio" name="kpt" id="kp0" checked>支出</label><label><input type="radio" name="kpt" id="kp1">収入</label></div><div id="kpl"></div></div></div></div></div>
-<div class="kb"><div class="seg"><label><input type="radio" name="kt" id="kvM" checked>月間</label><label><input type="radio" name="kt" id="kvY">年間</label></div><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div><small id="kr"></small>
+<div id="kpie" hidden><div id="kpg"></div><div class="kpr"><div class="seg"><label><input type="radio" name="kpt" id="kp0" checked>支出</label><label><input type="radio" name="kpt" id="kp1">収入</label></div><div id="kpl"></div></div></div></div>
+<div class="kb"><div class="seg"><label><input type="radio" name="kt" id="kvM" checked>月間</label><label><input type="radio" name="kt" id="kvY">年間</label></div><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div></div>
+<small id="kr"></small>
 <ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><div class="kset"><label id="kst">月の始まり<select id="ksd"></select></label><button class="btn sm" id="kcat">カテゴリを編集</button></div></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスクと家計簿をまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
