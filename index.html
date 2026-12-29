@@ -146,21 +146,21 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 .in{color:light-dark(#0b6b57,#6fd3b5)}
 #kst{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:400}#kst select{width:auto;height:44px;padding:0 10px;font-size:16px}
 /* 家計簿のカレンダー */
-#kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:6px 0 0;border:solid var(--line);border-width:1px 0 0 1px}
-#kcal>*{border:solid var(--line);border-width:0 1px 1px 0}
+#kcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:4px -16px 0;border-top:1px solid var(--line)}
+#kcal>*{border:solid var(--line);border-width:0 1px 1px 0}#kcal>:nth-child(7n){border-inline-end:0}
 #kcal .w{text-align:center;font-size:11px;color:var(--sub);line-height:16px}
-#kcal button{display:grid;grid-template-rows:12px 11px 11px;align-content:start;height:36px;margin:0;padding:1px 2px 0;background:none;color:inherit;font:inherit;font-size:10px;line-height:11px;text-align:end;cursor:pointer;border-radius:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-#kcal b{font-size:11px;font-weight:400;line-height:12px;text-align:start;justify-self:start;padding:0 2px}
-#kcal i{font-style:normal;grid-row:2}#kcal i.in{grid-row:3}
+#kcal button{display:grid;grid-template-rows:12px 11px 11px;align-content:start;height:36px;margin:0;padding:1px 2px 0;background:none;color:inherit;font:inherit;font-size:9px;line-height:11px;text-align:end;cursor:pointer;border-radius:0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+#kcal b{font-size:10px;font-weight:400;line-height:12px;text-align:start;justify-self:start;padding:0 2px}
+#kcal i{font-style:normal;font-size:min(9px,calc((100vw/7 - 5px)/(var(--n)*.7)));grid-row:2}#kcal i.in{grid-row:3}
 #kcal .h{color:light-dark(#b3123f,#ff8fab)}#kcal .s{color:light-dark(#1f5fbf,#8ab8ff)}
 #kcal .t b{background:var(--teal);color:#fff;border-radius:3px;font-weight:700}
 #kcal [aria-pressed=true]{background:var(--field);box-shadow:inset 0 0 0 2px var(--claret)}
 #kcal button:focus-visible{outline-offset:-3px}
-@media(max-width:360px){#kcal button{font-size:9px;padding-inline:1px}}
+@media(max-width:360px){#kcal button{padding-inline:1px}}
 #kday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;line-height:1.35}
 /* 家計簿は、カレンダーまでを固定して下だけ動かす(横向きなど縦が短い画面では固定しない) */
 #ks{display:contents}body[data-tab=k] main{padding-top:0}
-#kfix{margin-inline:-16px;padding:10px 16px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+#kfix{margin-inline:-16px;padding:5px 16px 0;background:var(--bg)}
 @media(min-height:600px){
 html:has(body[data-tab=k]){overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px) + 8px) 0 130px}
 body[data-tab=k] header{position:sticky;top:0;z-index:1}
@@ -398,12 +398,12 @@ const kmerge=(o,g)=>{const ids=new Set(g.items.map(x=>x.id)),mp=new Map,rest=o.i
 const kof=d=>{const[y,m,g]=d.split('-').map(Number),n=new Date(y,m-1-(g<K.start?1:0),1);return iso(n).slice(0,7)};
 const kmv=(q,n)=>{const[y,m]=q.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
 const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
-const WD='日月火水木金土',sg=n=>(n>0?'+':'')+yen(n),cy=n=>n<1e5?n.toLocaleString('ja-JP'):(n<1e6?Math.round(n/1e3)/10:Math.round(n/1e4).toLocaleString('ja-JP'))+'万'; // マスに収まるよう10万円から縮める
+const WD='日月火水木金土',sg=n=>(n>0?'+':'')+yen(n),cy=n=>n.toLocaleString('ja-JP'),cs=t=>`style="--n:${t.length}">${t}</i>`; // 桁数(--n)に合わせて字の大きさを決め、省略せずに収める
 // 月の始まりから終わりまでを、月曜始まりで並べる。上が支出、下が収入
 const kcal=(l,a,b,td)=>{const g={};for(const x of l){const q=g[x.date]??=[0,0,0];q[x.type]+=x.amount;q[2]++}
   let o=[...'月火水木金土日'].map(w=>`<span class="w ${w==='土'?'s':w==='日'?'h':''}">${w}</span>`).join('')+'<span></span>'.repeat((parse(a).getDay()+6)%7),n=(parse(a).getDay()+6)%7;
   for(let d=parse(a),i=iso(d);i<=b;d=mv(d,1),i=iso(d),n++){const q=g[i]||[0,0,0],e=d.getDate();
-    o+=`<button data-d="${i}" class="${i===td?'t':''}" aria-pressed="${i===kday}" aria-label="${md(i)} ${WD[d.getDay()]}曜日 支出${yen(q[0])} 収入${yen(q[1])}"><b class="${hd(d)||!d.getDay()?'h':d.getDay()===6?'s':''}">${i===a||e===1?md(i):e}</b>${q[0]?`<i>${cy(q[0])}</i>`:''}${q[1]?`<i class="in">+${cy(q[1])}</i>`:''}</button>`}
+    o+=`<button data-d="${i}" class="${i===td?'t':''}" aria-pressed="${i===kday}" aria-label="${md(i)} ${WD[d.getDay()]}曜日 支出${yen(q[0])} 収入${yen(q[1])}"><b class="${hd(d)||!d.getDay()?'h':d.getDay()===6?'s':''}">${i===a||e===1?md(i):e}</b>${q[0]?'<i '+cs(cy(q[0])):''}${q[1]?'<i class="in" '+cs('+'+cy(q[1])):''}</button>`}
   $('kcal').innerHTML=o+'<span></span>'.repeat((7-n%7)%7)};
 function kdraw(){
   $('ks').hidden=!kok;$('kadd').hidden=!kok||!kem&&!!K.items.length;if(!kok)return;
