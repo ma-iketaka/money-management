@@ -60,7 +60,6 @@ fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 #ilist{margin:0 0 16px;padding-inline-start:1.2em;overflow-wrap:anywhere}#file{height:auto!important;padding:12px!important}
 #err,.err{color:var(--claret);font-weight:500;margin:14px 0 0}
 .act{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:22px}
-#del{width:100%;margin-top:10px;border:0;color:var(--claret)}
 #toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg)}
 #toast button{border:0;font-weight:800;min-height:44px;flex:none}
 /* 縦を詰めた配置 */
@@ -88,7 +87,7 @@ label,legend{margin:8px 0 2px;font-size:14px}fieldset{margin-top:8px}legend{marg
 input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{height:58px!important;padding-block:6px!important}
 .seg{gap:6px}.seg label{height:44px;font-size:15px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
-.act{margin-top:12px}.act .btn,#del{min-height:44px;padding-block:6px}#del{margin-top:4px}#go{padding:10px 0 0}#err{margin-top:8px}
+.act{margin-top:12px}.act .btn{min-height:44px;padding-block:6px}#go{padding:10px 0 0}#err{margin-top:8px}
 #sug{display:flex;align-items:center;gap:6px;height:44px;margin-top:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 #sug::-webkit-scrollbar{display:none}
 #sug button{flex:none;height:38px;padding:0 12px;border:1px solid var(--sub);border-radius:19px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
@@ -172,11 +171,15 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 /* カレンダーを横になぞると月が変わる */
 #kfix{overflow-x:clip}#kcal{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #kcal.go{transition:transform .18s ease-out}
-/* 削除は小さく、やめるは大きく。削除の前に確認の画面を出す */
+/* 一番下は左にキャンセル、右に保存。その上の段の右に小さく削除を置き、押すと確認の画面を出す */
 .act{grid-template-columns:1fr 1fr}
-.btn.dl:not([hidden]){display:block;width:auto!important;min-height:36px!important;margin:22px 0 0 auto!important;padding:4px 12px!important;border:1px solid var(--claret)!important;color:var(--claret);font-size:13px}
+.drow{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;margin-top:16px}.drow:not(:has(>:not([hidden]))){display:none}
+.drow .btn{flex:none;width:auto;min-height:40px;margin:0;padding:4px 10px;font-size:13px}.drow #krep{margin-inline-end:auto}
+.drow .btn.dl{border:1px solid var(--claret);color:var(--claret)}
+#cmvb{flex:1;margin-inline-end:auto}#cmvb label{margin-top:0;font-size:13px}#cmvb select{height:40px;font-size:16px}
+.drow+.act{margin-top:18px}
 #ydlg{margin:auto;width:calc(100% - 40px);max-width:400px;border-radius:14px;padding:18px}#ydlg p{margin:10px 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5}
-#yno{display:block;min-height:40px;margin:22px auto 0 0;padding:4px 12px;font-size:13px}
+#yno{display:block;min-height:40px;margin:16px auto 0;min-width:127px;padding:4px 12px;font-size:13px}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
@@ -211,13 +214,13 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <label for="kc">カテゴリ</label><select id="kc"></select>
 <label for="kme">内容 <small>(任意)</small></label><input id="kme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off">
 <p id="kerr" class="err" role="alert" hidden></p>
-<div class="act"><button type="button" class="btn" id="kcancel">やめる</button><button class="btn main" id="ksave">保存</button></div>
 <p id="kau" hidden><small>毎月の自動記録で入った分です。ここで直すと、この1回だけ変わります。</small></p>
-<button type="button" class="btn wide" id="krep" hidden></button><button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button></form></dialog>
+<div class="drow"><button type="button" class="btn" id="krep" hidden></button><button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button></div>
+<div class="act"><button type="button" class="btn" id="kcancel">キャンセル</button><button class="btn main" id="ksave">保存</button></div></form></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。</small></p>
 <ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
-<button class="btn main wide" id="yok"></button><button class="btn" id="yno">削除しないで戻る</button></dialog>
+<button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
 <ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
@@ -226,8 +229,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <label id="csl">色</label><div id="csw" role="group" aria-labelledby="csl"></div>
 <label for="ccol">ほかの色を選ぶ</label><input type="color" id="ccol">
 <p id="cerr" class="err" role="alert" hidden></p>
-<div class="act"><button type="button" class="btn" id="cecl">やめる</button><button class="btn main">保存</button></div>
-<div id="cdb" hidden><div id="cmvb"><label for="cmv" id="cml">削除するときの、記録の移し先</label><select id="cmv"></select></div><button type="button" class="btn dl" id="cdel">このカテゴリを削除</button></div></form></dialog>
+<div class="drow" id="cdb" hidden><div id="cmvb"><label for="cmv" id="cml">削除するときの、記録の移し先</label><select id="cmv"></select></div><button type="button" class="btn dl" id="cdel">このカテゴリを削除</button></div>
+<div class="act"><button type="button" class="btn" id="cecl">キャンセル</button><button class="btn main">保存</button></div></form></dialog>
 <dialog id="fdlg" aria-labelledby="ft"><form id="ff" novalidate><h2 id="ft" tabindex="-1">毎月の自動記録を追加</h2>
 <div class="seg"><label><input type="radio" name="fty" id="f0" checked>支出</label><label><input type="radio" name="fty" id="f1">収入</label></div>
 <label for="fme">内容</label><input id="fme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off">
@@ -235,13 +238,13 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <div class="pair"><div><label for="fd">毎月の日</label><select id="fd"></select></div><div><label for="fh">土日・祝日のとき</label><select id="fh"><option value="2">次の平日にする</option><option value="1">前の平日にする</option><option value="0">そのままの日</option></select></div></div>
 <div class="pair"><div><label for="fs">始める月</label><select id="fs"></select></div><div><label for="fe">終わる日 <small>(任意)</small></label><input type="date" id="fe"></div></div>
 <p id="fp" role="status"></p><p id="ferr" class="err" role="alert" hidden></p>
-<div class="act"><button type="button" class="btn" id="fcancel">やめる</button><button class="btn main" id="fsave">保存</button></div>
-<button type="button" class="btn dl" id="fdel" hidden>この自動記録をやめる</button></form></dialog>
+<div class="drow"><button type="button" class="btn dl" id="fdel" hidden>この自動記録をやめる</button></div>
+<div class="act"><button type="button" class="btn" id="fcancel">キャンセル</button><button class="btn main" id="fsave">保存</button></div></form></dialog>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">データを読み込む</h2>
 <div id="i1"><label for="file">ファイルを選ぶ</label><input type="file" id="file" accept=".json,.txt,.csv,application/json,text/plain,text/csv">
 <label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
 <div id="i2" hidden><p id="isum"></p><ul id="ilist"></ul><button class="btn main wide" id="iadd">今の登録に追加する</button><button class="btn wide" id="irep">今の登録を消して入れ替える</button></div>
-<p id="ierr" class="err" role="alert" hidden></p><button class="btn wide" id="icl">やめる</button></dialog>
+<p id="ierr" class="err" role="alert" hidden></p><button class="btn wide" id="icl">キャンセル</button></dialog>
 <dialog id="cdlg" aria-labelledby="ct"><h2 id="ct">Googleカレンダーに登録</h2>
 <p>「追加」を押すとGoogleカレンダーの画面が開きます。内容を見て保存してください。お知らせの時期は、その画面で変えられます。</p>
 <ul id="clist"></ul><button class="btn wide" id="ccl">閉じる</button></dialog>
@@ -256,8 +259,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <div class="pair"><div><label for="cat">カテゴリ</label><select id="cat"></select></div><div><label for="pay">カテゴリ2 <small>(払い方)</small></label><select id="pay"></select></div></div>
 <label for="url">解約リンク <small>(任意)</small></label><input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"><a id="go" target="_blank" rel="noopener noreferrer" hidden>解約ページを開く</a>
 <p id="err" role="alert" hidden></p>
-<div class="act"><button type="button" class="btn" id="cancel">やめる</button><button class="btn main" id="save">保存</button></div>
-<button type="button" class="btn dl" id="del" hidden>この登録を削除</button>
+<div class="drow"><button type="button" class="btn dl" id="del" hidden>この登録を削除</button></div>
+<div class="act"><button type="button" class="btn" id="cancel">キャンセル</button><button class="btn main" id="save">保存</button></div>
 </form></dialog>
 <script>
 {
@@ -496,7 +499,7 @@ $('kvL').onchange=$('kvC').onchange=()=>{kem=false;kdraw()};$('kmode').onclick=(
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
 const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:kday||iso(today());$('kme').value=x?x.memo:'';
-  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'毎月の自動記録の設定を開く':'これを毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').scrollTop=0};
+  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
 $('klist').onclick=e=>{const b=e.target.closest('button'),x=b&&K.items.find(x=>x.id===b.dataset.id);if(x)kopen(x)};
@@ -511,7 +514,7 @@ const kauto=()=>{if(!kok)return;try{const k=know();if(kgen(k)!==k)kwrite(k)}catc
 const kload=()=>{try{K=know();kok=true;$('kerr0')?.remove();kdraw();kauto()}catch{kok=false;kdraw();if(!$('kerr0'))$('ks').insertAdjacentHTML('beforebegin','<p id="kerr0" class="kx err">家計簿のデータを読み込めませんでした。データはそのまま残してあります。</p>')}};
 const dn=d=>d>30?'月末':d+'日',fday=d=>{const x=parse(d);return x.getFullYear()+'/'+(x.getMonth()+1)+'/'+x.getDate()+'('+WD[x.getDay()]+')'};
 const rdraw=()=>{const td=iso(today()),cm=new Map(K.cats.map(c=>[c.id,c]));$('rlist').innerHTML=K.reg.map((r,i)=>({r,i})).sort((a,b)=>a.r.day-b.r.day||a.i-b.i).map(({r})=>{const c=cm.get(r.cat)||{name:'未分類',color:'#666666'},n=K.items.filter(x=>x.rg===r.id&&x.date>=td).map(x=>x.date).sort()[0];
-  return`<li><button class="row c" data-id="${esc(r.id)}"><span class="n kk" style="--k:${c.color}">${esc(r.memo||c.name)}<small>毎月${r.day>30?'末':dn(r.day)}・${n?'次は '+fday(n):r.end&&(r.end<td||r.last)?'終了':fday(rday(r,r.from))+'から'}</small></span><span class="p ${r.type?'in':''}">${r.type?'+':''}${yen(r.amount)}</span></button></li>`}).join('')||'<li><p>まだありません。「新しく追加」から登録するか、家計簿の「編集」で記録を開き、「これを毎月の自動記録にする」を押してください。</p></li>'};
+  return`<li><button class="row c" data-id="${esc(r.id)}"><span class="n kk" style="--k:${c.color}">${esc(r.memo||c.name)}<small>毎月${r.day>30?'末':dn(r.day)}・${n?'次は '+fday(n):r.end&&(r.end<td||r.last)?'終了':fday(rday(r,r.from))+'から'}</small></span><span class="p ${r.type?'in':''}">${r.type?'+':''}${yen(r.amount)}</span></button></li>`}).join('')||'<li><p>まだありません。「新しく追加」から登録するか、家計簿の「編集」で記録を開き、「毎月の自動記録にする」を押してください。</p></li>'};
 let fid=null,fmin='';
 const fcs=v=>{const y=$('f1').checked?1:0;$('fc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fc').value=v||''};
 $('fd').innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${dn(i+1)}</option>`).join('');
@@ -583,7 +586,7 @@ const csel=v=>{$('ccol').value=v;$('csw').innerHTML=PAL.map((c,i)=>`<button type
 $('csw').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c){csel(c);$('csw').querySelector(`[data-c="${c}"]`).focus()}};$('ccol').oninput=()=>csel($('ccol').value);
 const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=false;e&&e.focus()};
 const copen=c=>{ced=c?c.id:null;const l=G.list(),u=new Set(l.map(x=>x.color.toLowerCase()));$('cnm').value=c?c.name:'';csel(c?c.color:PAL.find(x=>!u.has(x))||PAL[0]);
-  $('cet').textContent=c?G.head:G.title();$('cdb').hidden=!c;$('cmvb').hidden=!c||!G.used(c);$('cml').textContent='削除するときの、'+G.w+'の移し先';$('cmv').innerHTML='<option value="">選んでください</option>'+l.filter(x=>x.id!==ced).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(G.none?`<option value="${G.none.id}">未設定にする</option>`:'');
+  $('cet').textContent=c?G.head:G.title();$('cdb').hidden=!c;$('cmvb').hidden=!c||!G.used(c);$('cml').textContent='削除時の'+G.w+'の移し先';$('cmv').innerHTML='<option value="">選んでください</option>'+l.filter(x=>x.id!==ced).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(G.none?`<option value="${G.none.id}">未設定にする</option>`:'');
   $('cerr').hidden=true;$('cedlg').showModal();$('cet').focus();$('cedlg').scrollTop=0};
 $('cecl').onclick=()=>$('cedlg').close();
 $('cef').onsubmit=e=>{e.preventDefault();const name=$('cnm').value.trim(),color=$('ccol').value;if(!name)return cfail('名前を入れてください。',$('cnm'));
