@@ -158,6 +158,13 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 #kcal button:focus-visible{outline-offset:-3px}
 @media(max-width:360px){#kcal button{font-size:9px;padding-inline:1px}}
 #kday{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;line-height:1.35}
+/* 家計簿は、カレンダーまでを固定して下だけ動かす(横向きなど縦が短い画面では固定しない) */
+#ks{display:contents}body[data-tab=k] main{padding-top:0}
+#kfix{margin-inline:-16px;padding:10px 16px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-height:600px){
+html:has(body[data-tab=k]){overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px) + 8px) 0 130px}
+body[data-tab=k] header{position:sticky;top:0;z-index:1}
+#kfix{position:sticky;top:var(--hh,0px);z-index:1}}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><div class="sum sx"><p id="month">–</p><p class="tot"><span id="year"></span><span id="count"></span></p></div><div class="sum kx"><p id="kout">–</p><p class="tot"><span id="kin"></span><span id="kdiff"></span></p></div></header>
 <main>
@@ -165,8 +172,8 @@ body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-ins
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section class="sx" id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p></section>
 <section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
-<section class="kx" id="ks" hidden><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
-<div id="kcal" role="group" aria-label="日ごとの収入と支出"></div><div id="kday" hidden><span id="kdt"></span><button class="btn sm" id="kall">月全体へ</button></div>
+<section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
+<div id="kcal" role="group" aria-label="日ごとの収入と支出"></div></div><div id="kday" hidden><span id="kdt"></span><button class="btn sm" id="kall">月全体へ</button></div>
 <div class="kb"><small id="kr"></small><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div>
 <ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><label id="kst">月の始まり<select id="ksd"></select></label></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスクと家計簿をまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
@@ -469,6 +476,9 @@ $('ff').onsubmit=e=>{e.preventDefault();const memo=$('fme').value.trim(),p=$('fa
   const d=like(memo,type).map(y=>y.date).sort().pop();if(d&&d>=q+'-01'){const w=from({memo,type,amount:0,cat:'',date:d}).from;if(w>q){fmon(w);return ffail('同じ内容の記録が '+fday(d)+' まであります。二重にならないよう、始める月を次の月に変えました。よければ、もう一度「保存」を押してください。')}}
   try{const k=know(),n=kgen({...k,reg:k.reg.filter(x=>x.id!==r.id).concat(r),items:fid?fcut(k,fid):k.items});kwrite(n);$('fdlg').close();rdraw();toast(fid?'変更を保存しました':'毎月の自動記録に追加しました')}catch{ffail('この端末に保存できませんでした。もう一度押してください。')}};
 $('fdel').onclick=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
+// 固定する部分の高さを測り、文字の折り返しや月の週数が変わっても合うようにする
+{const h=document.querySelector('header'),f=$('kfix'),m=()=>{const z=document.documentElement.style;z.setProperty('--hh',h.offsetHeight+'px');z.setProperty('--fh',f.offsetHeight+'px')};const o=new ResizeObserver(m);o.observe(h);o.observe(f);m()}
+const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC'])$(i).addEventListener('change',ktop);for(const i of ['kprev','knext','kcal','kall'])$(i).addEventListener('click',ktop);
 const go=t=>{document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 // ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
