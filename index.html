@@ -241,7 +241,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs:not([data-tab=k]) :is(.sset,#bk){disp
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
 <button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></dialog>
 <dialog id="bdlg" aria-labelledby="bt" aria-describedby="bb"><h2 id="bt" tabindex="-1">バックアップをとりませんか?</h2><p id="bb"></p><p><small>データはこのiPhoneの中だけにあります。故障やアイコンの削除に備えて、ファイルに残しておくと安心です。</small></p>
-<button class="btn main wide" id="bgo">書き出す</button><button class="btn wide" id="blater">あとで</button><p class="bn"><small>「あとで」を押すと、次の日からまたお知らせします。</small></p></dialog>
+<button class="btn main wide" id="bgo">書き出す</button><button class="btn wide" id="blater">あとで</button></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
 <ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></dialog>
@@ -396,10 +396,10 @@ const lget=()=>{let d='';try{d=store?.getItem(LK)||''}catch{}return/^\d{4}-\d\d-
 const lshow=d=>d.replace('T',' ').replace(/-/g,'/');
 const last=()=>{const d=lget();$('last').textContent=d?'最後に書き出した日時:'+lshow(d):'まだ書き出していません。'};
 const mark=()=>{const t=new Date;try{store?.setItem(LK,iso(t)+'T'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'))}catch{}last();toast('バックアップを書き出しました')};
-// アプリを開いたとき、最後の書き出しから1か月たっていたら勧める。「あとで」を押した日は、もう出さない
-const BN='subsc.bkn',bdue=()=>{const d=lget();if(!d)return true;const[y,m,g]=d.slice(0,10).split('-').map(Number);return iso(today())>=iso(new Date(y,m,Math.min(g,new Date(y,m+1,0).getDate())))};
+// アプリを開いたとき、最後の書き出しから1か月たっていたら勧める。書き出すまで、開くたびに出す
+const bdue=()=>{const d=lget();if(!d)return true;const[y,m,g]=d.slice(0,10).split('-').map(Number);return iso(today())>=iso(new Date(y,m,Math.min(g,new Date(y,m+1,0).getDate())))};
 const bask=()=>{if(!store||!ready||!kok||!items.length&&!K.items.length||!$('inst').hidden||document.querySelector('dialog[open]')||!bdue())return;
-  const t=iso(today()),d=lget();try{if(store.getItem(BN)===t)return;store.setItem(BN,t)}catch{return}
+  const d=lget();
   $('bb').textContent=d?'最後の書き出しから1か月以上たちました。\n前回:'+lshow(d)+'('+Math.round((today()-parse(d.slice(0,10)))/864e5)+'日前)':'まだ一度も書き出していません。';$('bdlg').showModal();$('bt').focus()};
 $('blater').onclick=()=>$('bdlg').close();$('bgo').onclick=()=>{$('bdlg').close();$('exp').onclick()};
 $('exp').onclick=async()=>{
