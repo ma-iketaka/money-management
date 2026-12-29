@@ -169,6 +169,9 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .kh #kprev,.kh #knext{width:34px;padding:0}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
+/* カレンダーを横になぞると月が変わる */
+#kfix{overflow-x:clip}#kcal{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#kcal.go{transition:transform .18s ease-out}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
@@ -527,6 +530,18 @@ $('ff').onsubmit=e=>{e.preventDefault();const memo=$('fme').value.trim(),p=$('fa
   const d=like(memo,type).map(y=>y.date).sort().pop();if(d&&d>=q+'-01'){const w=from({memo,type,amount:0,cat:'',date:d}).from;if(w>q){fmon(w);return ffail('同じ内容の記録が '+fday(d)+' まであります。二重にならないよう、始める月を次の月に変えました。よければ、もう一度「保存」を押してください。')}}
   try{const k=know(),n=kgen({...k,reg:k.reg.filter(x=>x.id!==r.id).concat(r),items:fid?fcut(k,fid):k.items});kwrite(n);$('fdlg').close();rdraw();toast(fid?'変更を保存しました':'毎月の自動記録に追加しました')}catch{ffail('この端末に保存できませんでした。もう一度押してください。')}};
 $('fdel').onclick=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
+// ---- カレンダーを左になぞると次の月、右になぞると前の月 ----
+{const c=$('kcal'),slow=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,t0=0,dir='',dx=0,end=0;
+  const put=(x,go)=>{c.classList.toggle('go',!!go&&!slow.matches);c.style.transform=x?`translateX(${x}px)`:''};
+  c.addEventListener('touchstart',e=>{if(e.touches.length>1){if(dir==='x')put(0,true);dir='no';return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=e.timeStamp;dir='';dx=0},{passive:true});
+  c.addEventListener('touchmove',e=>{if(dir==='no')return;const p=e.touches[0],y=p.clientY-y0;dx=p.clientX-x0;if(!dir&&Math.max(Math.abs(dx),Math.abs(y))>10)dir=Math.abs(dx)>Math.abs(y)*1.2?'x':'no';if(dir==='x'&&!slow.matches)put(dx)},{passive:true});
+  c.addEventListener('touchcancel',()=>{if(dir==='x')put(0,true);dir='no'});
+  c.addEventListener('touchend',e=>{if(dir!=='x')return;dir='no';end=Date.now();const w=c.offsetWidth,a=Math.abs(dx);
+    // 幅の4分の1を超えるか、すばやくなぞったときだけ月を変える
+    if(a<w/4&&!(a>30&&a/(e.timeStamp-t0)>.35))return put(0,true);
+    const n=dx<0?1:-1;kym=kmv(kym,n);kdraw();scrollTo(0,0);if(slow.matches)return put(0);put(n*w*.6);c.offsetWidth;put(0,true)});
+  // なぞった指を離したときに、日付を押したことにならないようにする
+  c.addEventListener('click',e=>{if(Date.now()-end<400&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)}
 // ---- カテゴリの追加・編集(画面は家計簿とサブスクで共通。G が今の相手) ----
 const PAL=['#d32f2f','#ff5a36','#ff8700','#ffc400','#a7be00','#00b547','#2e7d32','#42d2c1','#09aee0','#1f5fbf','#1638a7','#7b3fb5','#f264ff','#ff54a8','#a9673c','#696969'];
 let ced=null;const gty=()=>$('g1').checked?1:0;
