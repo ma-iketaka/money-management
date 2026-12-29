@@ -132,8 +132,8 @@ body:not([data-tab=k]):has(#add[hidden]) #toast{bottom:calc(64px + env(safe-area
 body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}body[data-tab=k] #toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* 家計簿の合計。5つを同じ大きさで並べ、プラスは水色、マイナスはピンク。一番長い金額(--n)に合わせて字の大きさを決める */
-#ksum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}#ksum small{display:block;color:#fff;font-size:12px;line-height:15px}
-#ksum b{display:block;font-size:min(18px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.75)));line-height:23px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#ksum .pl{color:#9be7ff}#ksum .mi{color:#ffc4d6}
+#ksum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}#ksum small{display:block;color:#fff;font-size:11px;line-height:13px}
+#ksum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.75)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#ksum .pl{color:#9be7ff}#ksum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 2px}
