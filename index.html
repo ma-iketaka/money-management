@@ -104,8 +104,8 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 /* カテゴリの色(--k)は、登録ごとに画面を作るときに入れる */
 .n[class*=" k"]{border-inline-start:5px solid var(--k);padding-inline-start:8px}
 .kc{display:inline-block;padding:0 6px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-size:12px;font-weight:500}
-/* カテゴリ2(払い方)の色。角を丸くしてカテゴリと見分ける。目立たない淡い色で、カード払いは緑、引き落としは青、ほかは灰色 */
-.pc{border-radius:9px;max-width:100%;color:inherit;font-weight:400;background:rgba(128,128,128,.16)}.p1,.p2,.p3{background:rgba(40,140,95,.2)}.p4,.p5{background:rgba(50,115,200,.2)}
+/* カテゴリ2(払い方)の札。角を丸くしてカテゴリと見分ける。色は選んだ色をうすくして入れる */
+.pc{border-radius:9px;max-width:100%;color:inherit;font-weight:400;background:rgba(128,128,128,.16)}
 .hd h2{white-space:nowrap;margin-inline-end:auto}
 .sm[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 dialog{overscroll-behavior:contain}html:has(dialog[open]){overflow:hidden}
@@ -170,7 +170,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
 /* カテゴリの編集 */
-#scat{display:block;margin:8px 0 0 auto}
+.sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
 #glist{list-style:none;margin:8px 0 0;padding:0}
 #glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:stretch;border-bottom:1px solid var(--line)}
@@ -186,7 +186,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section class="sx" id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p><button class="btn sm" id="scat">カテゴリを編集</button></section>
+<section class="sx" id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p><div class="sset"><button class="btn sm" id="scat">カテゴリを編集</button><button class="btn sm" id="spay">カテゴリ2を編集</button></div></section>
 <section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="ktd" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
 <div id="kcal" role="group" aria-label="日ごとの収入と支出"></div></div><div id="kday" hidden><span id="kdt"></span><button class="btn sm" id="kall">月全体へ</button></div>
@@ -282,12 +282,16 @@ const sug=()=>{const q=nz($('name').value),h=[];
   h.sort((a,b)=>a[0]-b[0]);
   $('sug').innerHTML=h.slice(0,12).map(([,i])=>`<button type="button" data-i="${i}">${esc(SV[i][0])}</button>`).join('')||'<small>候補にない名前も、そのまま登録できます。</small>';
   $('sug').scrollLeft=0;$('sug').hidden=false};
-const PAYS=['Apple経由','カード払い(Olive)','カード払い(PayPay)','カード払い(楽天)','引き落とし(三井住友草加)','引き落とし(三井住友越谷)','その他'],
-  OLDP=['カード払い','引き落とし']; // 分ける前の呼び名。選び直すまではそのまま残す
-$('pay').innerHTML='<option value="">未設定</option>'+PAYS.map(c=>`<option>${c}</option>`).join('');
+// カテゴリ2(払い方)。変えたときだけ subsc.pays に保存する。一覧にない名前は、選び直すまでそのまま残す
+const PK='subsc.pays',PD=[['Apple経由','#808080'],['カード払い(Olive)','#288c5f'],['カード払い(PayPay)','#288c5f'],['カード払い(楽天)','#288c5f'],['引き落とし(三井住友草加)','#3273c8'],['引き落とし(三井住友越谷)','#3273c8'],['その他','#808080']].map((c,i)=>({id:'p'+i,name:c[0],color:c[1]})),
+  OLDP=['カード払い','引き落とし']; // 分ける前の呼び名
+let PC=PD;const pdef=()=>JSON.stringify(PC)===JSON.stringify(PD);
+const pcdraw=()=>{const v=$('pay').value;$('pay').innerHTML='<option value="">未設定</option>'+PC.map(c=>`<option>${esc(c.name)}</option>`).join('');$('pay').value=v;if($('pay').selectedIndex<0)$('pay').value=''};
+const pcread=()=>{let v=null;try{v=sclean(JSON.parse(store?.getItem(PK)||'null'))}catch{}return v||(store?PD:PC)};
+const pcwrite=v=>{if(store)store.setItem(PK,JSON.stringify(v));PC=v;pcdraw();draw()};
 // 支払い方法がまだない古い登録は、メモの「Apple経由」とiCloudだけApple経由とみなす
 const pn=t=>t==='自動引き落とし'?'引き落とし':t; // 前の呼び名で保存した分も読めるようにする
-const pc=t=>t?`<span class="kc pc p${PAYS.indexOf(t)}">${esc(t==='その他'?'その他の払い方':t)}</span>`:'';
+const pc=t=>{if(!t)return'';const c=PC.find(c=>c.name===t);return`<span class="kc pc"${c?` style="background:${c.color}33"`:''}>${esc(t==='その他'?'その他の払い方':t)}</span>`};
 const payOf=s=>typeof s.pay==='string'?pn(s.pay):/Apple経由/.test(s.memo||'')||/^iCloud/i.test(s.name)?'Apple経由':'';
 let store=null,items=[],ready=false,edit=null,shown='',gone=null,tm=0;
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
@@ -318,7 +322,7 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function open(s,v){
   edit=s?s.id:null;shown=s?iso(next(s.date,s.cycle)):'';
   v=v||(s?{name:s.name,price:String(s.price),cy:s.cycle,date:shown,cat:s.cat||sother(),url:s.url||'',end:s.end||'',pay:payOf(s)}:{name:'',price:'',cy:1,date:'',cat:sother(),url:'',end:'',pay:''});
-  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;if(!$('cat').value)$('cat').value=sother();$('url').value=v.url;$('end').value=v.end;$('pay').querySelector('[data-o]')?.remove();if(OLDP.includes(v.pay))$('pay').insertAdjacentHTML('beforeend',`<option value="${v.pay}" data-o>${v.pay}(前の呼び名)</option>`);$('pay').value=v.pay;golink();s?$('sug').hidden=true:sug();
+  $('name').value=v.name;$('price').value=v.price;$('cyM').checked=v.cy!==12;$('cyY').checked=v.cy===12;$('date').value=v.date;$('cat').value=v.cat;if(!$('cat').value)$('cat').value=sother();$('url').value=v.url;$('end').value=v.end;$('pay').querySelector('[data-o]')?.remove();if(v.pay&&!PC.some(c=>c.name===v.pay))$('pay').insertAdjacentHTML('beforeend',`<option value="${esc(v.pay)}" data-o>${esc(v.pay)}(前の呼び名)</option>`);$('pay').value=v.pay;golink();s?$('sug').hidden=true:sug();
   $('dt').textContent=s?'登録内容を編集':'サブスクを登録';$('del').hidden=!s;$('err').hidden=true;$('toast').hidden=true;
   if(!$('dlg').open)$('dlg').showModal();if(s)$('dt').focus();$('dlg').scrollTop=0;
 }
@@ -344,7 +348,7 @@ $('f').onsubmit=e=>{e.preventDefault();
   $('save').disabled=false};
 $('del').onclick=()=>{const s=items.find(x=>x.id===edit);if(!s)return $('dlg').close();
   $('del').disabled=true;try{drop(s.id);$('dlg').close();toast('削除しました',s)}catch{fail('削除できませんでした。もう一度押してください。')}$('del').disabled=false};
-$('undo').onclick=()=>{const s=gone;if(!s)return;try{if(s.sc)scwrite(s.sc);if(s.kall)kwrite(s.kall);if(s.all)write(s.all);else if(!s.kall)put(s);toast('元に戻しました')}catch{toast('元に戻せませんでした',s)}};
+$('undo').onclick=()=>{const s=gone;if(!s)return;try{if(s.sc)scwrite(s.sc);if(s.pc)pcwrite(s.pc);if(s.kall)kwrite(s.kall);if(s.all)write(s.all);else if(!s.kall)put(s);toast('元に戻しました')}catch{toast('元に戻せませんでした',s)}};
 // ---- バックアップ ----
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1;
 const LK='subsc.last';
@@ -353,15 +357,15 @@ const mark=()=>{try{store?.setItem(LK,iso(new Date))}catch{}last()};
 $('exp').onclick=async()=>{
   let n,k;try{n=now();k=know()}catch{return toast('保存データを読み込めないため、書き出せません')}
   if(!n.length&&!k.items.length)return toast('書き出す登録がまだありません');
-  const f=new File([JSON.stringify({app:'subsc',v:1,date:iso(new Date),items:n,...(sdef()?{}:{scats:SC}),...(k.items.length?{kake:k}:{})},null,1)],'money-'+iso(new Date)+'.json',{type:'application/json'});
+  const f=new File([JSON.stringify({app:'subsc',v:1,date:iso(new Date),items:n,...(sdef()?{}:{scats:SC}),...(pdef()?{}:{spays:PC}),...(k.items.length?{kake:k}:{})},null,1)],'money-'+iso(new Date)+'.json',{type:'application/json'});
   if(phone&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});mark();return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);mark()};
 // 読み込む内容は1件ずつ確かめ、使えないものは除く
 const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&iso(parse(t))===t;
 const clean=x=>{if(!ok(x))return null;const name=x.name.trim().slice(0,60);
   if(!name||!Number.isInteger(x.price)||x.price<0||x.price>99999999||iso(parse(x.date))!==x.date)return null;
-  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:typeof x.cat==='string'&&x.cat.trim().slice(0,30)||'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',end:day(x.end)?x.end:'',...(x.pay===''||PAYS.concat(OLDP).includes(pn(x.pay))?{pay:pn(x.pay)}:{})}};
-let got=[],gk=null,gs=null;
+  return{id:typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:id(),name,price:x.price,cycle:x.cycle,date:x.date,cat:typeof x.cat==='string'&&x.cat.trim().slice(0,30)||'その他',memo:typeof x.memo==='string'?x.memo.slice(0,500):'',url:typeof x.url==='string'?link(x.url)||'':'',end:day(x.end)?x.end:'',...(typeof x.pay==='string'?{pay:pn(x.pay).trim().slice(0,30)}:{})}};
+let got=[],gk=null,gs=null,gp=null;
 const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 // 家計簿の中身を1件ずつ確かめる。使えないものは除いて数える
 const IDR=/^[\w-]{1,60}$/;
@@ -384,7 +388,7 @@ const csv=t=>{const S={};let k='',h=null;for(const r of rows(t)){if(r.length===1
     // 同じファイルをもう一度読み込んでも二重にならないよう、内容から番号を決める
     items:S['#DAILY_DATAS'].map(x=>{const d=x.inputDateString.split('/').map((v,i)=>i?v.padStart(2,'0'):v).join('-'),y=[d,x.amount,x.memo,x.categoryId,x.type].join('|'),z=(n.get(y)||0)+1;n.set(y,z);return{id:'m'+hash(y+'|'+z),date:d,amount:num(x.amount),type:num(x.type),cat:'c'+x.categoryId,memo:x.memo}})}};
 function check(t){
-  ierr('');t=t.replace(/^\uFEFF/,'');let v,k=null;gs=null;try{v=JSON.parse(t);k=v.kake;gs=sclean(v.scats);v=v.items}catch{v=null;k=csv(t);if(k)v=[]}
+  ierr('');t=t.replace(/^\uFEFF/,'');let v,k=null;gs=gp=null;try{v=JSON.parse(t);k=v.kake;gs=sclean(v.scats);gp=sclean(v.spays);v=v.items}catch{v=null;k=csv(t);if(k)v=[]}
   if(!Array.isArray(v))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
   const m=new Map;for(const x of v){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
   const al=[...m.values()],ov=al.filter(over).length;got=al.filter(g=>!over(g));gk=kclean(k);if(gk&&!gk.items.length)gk=null;if(!got.length&&!gk)return ierr('読み込める登録がありませんでした。');
@@ -403,10 +407,12 @@ $('chk').onclick=()=>check($('txt').value);
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
 const take=rep=>{const u={};try{const old=now(),ids=new Set(got.map(g=>g.id));
   if(gk){const o=know();kwrite(rep?{start:gk.start,cats:gk.cats,reg:gk.reg,items:gk.items}:kmerge(o,gk));u.kall=o;kday='';kym=kof(iso(today()));kdraw()}
-  if(got.length){const o=scread(),l=gs&&(rep||sdef())?[...gs]:[...o],nx=rep?got:old.filter(x=>!ids.has(x.id)).concat(got);
-    for(const x of nx){const n=x.cat||'その他';if(!l.some(c=>c.name===n)){const c=gs?.find(c=>c.name===n)||o.find(c=>c.name===n)||SD.find(c=>c.name===n)||{color:'#666666'};l.push({id:c.id&&!l.some(y=>y.id===c.id)?c.id:id(),name:n,color:c.color})}}
-    if(JSON.stringify(l)!==JSON.stringify(o)){u.sc=o;scwrite(l)}write(nx);u.all=old}
-  $('idlg').close();if(gk&&!got.length)go('k');toast(got.length+(gk?gk.items.length:0)+'件を読み込みました',u)}catch{try{if(u.sc)scwrite(u.sc);if(u.kall)kwrite(u.kall)}catch{}ierr('この端末に保存できませんでした。')}};
+  if(got.length){const nx=rep?got:old.filter(x=>!ids.has(x.id)).concat(got);
+    // 控えのカテゴリを使い、登録にある名前が一覧になければ足す
+    const fit=(o,g,D,def,ns)=>{const l=g&&(rep||def)?[...g]:[...o];for(const n of ns)if(n&&!l.some(c=>c.name===n)){const h=c=>c.name===n,c=g?.find(h)||o.find(h)||D.find(h)||{color:D[D.length-1].color};l.push({id:c.id&&!l.some(y=>y.id===c.id)?c.id:id(),name:n,color:c.color})}return JSON.stringify(l)===JSON.stringify(o)?null:l};
+    const so=scread(),sl=fit(so,gs,SD,sdef(),nx.map(x=>x.cat||'その他')),po=pcread(),pl=fit(po,gp,PD,pdef(),nx.map(payOf).filter(n=>!OLDP.includes(n)));
+    if(sl){u.sc=so;scwrite(sl)}if(pl){u.pc=po;pcwrite(pl)}write(nx);u.all=old}
+  $('idlg').close();if(gk&&!got.length)go('k');toast(got.length+(gk?gk.items.length:0)+'件を読み込みました',u)}catch{try{if(u.sc)scwrite(u.sc);if(u.pc)pcwrite(u.pc);if(u.kall)kwrite(u.kall)}catch{}ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 // ---- 家計簿(記録は kakeibo.v1 に保存。月は「始まりの日」から翌月の前日まで) ----
 const KK='kakeibo.v1',DC=[['食費','#ff8700'],['日用品','#00b547'],['交通費','#a9673c'],['住居費','#ffa400'],['光熱費','#09ceff'],['通信費','#696969'],['娯楽','#1638a7'],['交際費','#ffd500'],['医療費','#61e396'],['教育費','#ff4950'],['その他','#888888']],DI=[['給料','#4eb46a'],['賞与','#ff2e00'],['臨時収入','#f98bbe'],['その他','#888888']];
@@ -524,22 +530,23 @@ $('fdel').onclick=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.f
 // ---- カテゴリの追加・編集(画面は家計簿とサブスクで共通。G が今の相手) ----
 const PAL=['#d32f2f','#ff5a36','#ff8700','#ffc400','#a7be00','#00b547','#2e7d32','#42d2c1','#09aee0','#1f5fbf','#1638a7','#7b3fb5','#f264ff','#ff54a8','#a9673c','#696969'];
 let ced=null;const gty=()=>$('g1').checked?1:0;
-const GK={w:'記録',title:()=>(gty()?'収入':'支出')+'のカテゴリを追加',list:()=>know().cats.filter(c=>c.type===gty()),
+const GK={w:'記録',head:'カテゴリを編集',title:()=>(gty()?'収入':'支出')+'のカテゴリを追加',list:()=>know().cats.filter(c=>c.type===gty()),
   count:c=>K.items.filter(x=>x.cat===c.id).length,used:c=>{const k=know();return k.items.some(x=>x.cat===c.id)||k.reg.some(x=>x.cat===c.id)},
   order:l=>{const k=know();kwrite({...k,cats:k.cats.filter(x=>x.type!==gty()).concat(l)})},
   put:(i,name,color)=>{const k=know();kwrite({...k,cats:i?k.cats.map(c=>c.id===i?{...c,name,color}:c):k.cats.concat({id:id(),name,type:gty(),color})})},
   del:(c,to)=>{const k=know(),f=x=>x.cat===c.id?{...x,cat:to.id}:x;kwrite({...k,cats:k.cats.filter(x=>x.id!==c.id),reg:k.reg.map(f),items:k.items.map(f)});return{kall:k}}};
-const sin=c=>x=>(x.cat||'その他')===c.name;
-// カテゴリと登録の両方を変える。登録の保存に失敗したら、カテゴリも元に戻す
-const sboth=(l,f)=>{const o=scread(),a=now();scwrite(l);try{write(a.map(f))}catch(e){scwrite(o);throw e}return{all:a,sc:o}};
-const GS={w:'登録',title:()=>'サブスクのカテゴリを追加',list:()=>scread(),count:c=>items.filter(sin(c)).length,used:c=>now().some(sin(c)),order:l=>scwrite(l),
-  put:(i,name,color)=>{const l=scread(),o=l.find(c=>c.id===i);if(!o)scwrite(l.concat({id:id(),name,color}));else{const h=sin(o);sboth(l.map(c=>c.id===i?{...c,name,color}:c),x=>h(x)?{...x,cat:name}:x)}},
-  del:(c,to)=>{const h=sin(c);return sboth(scread().filter(x=>x.id!==c.id),x=>h(x)?{...x,cat:to.name}:x)}};
+// サブスクのカテゴリとカテゴリ2。登録は名前で持つので、名前を変えたら登録も直す。登録の保存に失敗したら、カテゴリも元に戻す
+const mkG=(o,rd,wr,key,nm,set)=>{const hit=c=>x=>nm(x)===c.name,both=(l,f)=>{const b=rd(),a=now();wr(l);try{write(a.map(f))}catch(e){wr(b);throw e}return{all:a,[key]:b}};
+  return{w:'登録',...o,list:rd,order:wr,count:c=>items.filter(hit(c)).length,used:c=>now().some(hit(c)),
+    put:(i,name,color)=>{const l=rd(),c=l.find(c=>c.id===i);if(!c)return wr(l.concat({id:id(),name,color}));const h=hit(c);both(l.map(y=>y.id===i?{...y,name,color}:y),x=>h(x)?{...x,[set]:name}:x)},
+    del:(c,to)=>{const h=hit(c);return both(rd().filter(x=>x.id!==c.id),x=>h(x)?{...x,[set]:to.name}:x)}}};
+const GS=mkG({head:'カテゴリを編集',title:()=>'サブスクのカテゴリを追加'},scread,scwrite,'sc',x=>x.cat||'その他','cat'),
+  GP=mkG({head:'カテゴリ2(払い方)を編集',title:()=>'カテゴリ2(払い方)を追加',none:{id:'-',name:''}},pcread,pcwrite,'pc',payOf,'pay');
 let G=GK;
 const gdraw=()=>{const l=G.list();
   $('glist').innerHTML=l.map((c,i)=>{const n=G.count(c);return`<li><button class="g" data-id="${esc(c.id)}"><span class="sw" style="--k:${c.color}"></span><span>${esc(c.name)}<small>${n?n+'件':G.w+'なし'}</small></span></button><button data-id="${esc(c.id)}" data-m="-1" aria-label="${esc(c.name)}を上へ" ${i?'':'disabled'}>↑</button><button data-id="${esc(c.id)}" data-m="1" aria-label="${esc(c.name)}を下へ" ${i<l.length-1?'':'disabled'}>↓</button></li>`}).join('')};
-const gopen=g=>{G=g;$('gseg').hidden=g===GS;$('g0').checked=true;gdraw();$('toast').hidden=true;$('gdlg').showModal();$('gt').focus();$('gdlg').scrollTop=0};
-$('kcat').onclick=()=>gopen(GK);$('scat').onclick=()=>{if(ready)gopen(GS)};$('gcl').onclick=()=>$('gdlg').close();
+const gopen=g=>{G=g;$('gt').textContent=g.head;$('gseg').hidden=g!==GK;$('g0').checked=true;gdraw();$('toast').hidden=true;$('gdlg').showModal();$('gt').focus();$('gdlg').scrollTop=0};
+$('kcat').onclick=()=>gopen(GK);$('scat').onclick=()=>{if(ready)gopen(GS)};$('spay').onclick=()=>{if(ready)gopen(GP)};$('gcl').onclick=()=>$('gdlg').close();
 $('g0').onchange=$('g1').onchange=gdraw;$('gadd').onclick=()=>copen();
 $('glist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=G.list(),i=l.findIndex(c=>c.id===b.dataset.id),c=l[i];if(!c)return;if(!b.dataset.m)return copen(c);
   const j=i+ +b.dataset.m;if(!l[j])return;try{const n=[...l];[n[i],n[j]]=[n[j],n[i]];G.order(n);gdraw();const q=[...$('glist').querySelectorAll('[data-m]')].filter(x=>x.dataset.id===c.id);(q.find(x=>x.dataset.m===b.dataset.m&&!x.disabled)||q.find(x=>!x.disabled))?.focus()}catch{toast('保存できませんでした')}};
@@ -547,13 +554,13 @@ const csel=v=>{$('ccol').value=v;$('csw').innerHTML=PAL.map((c,i)=>`<button type
 $('csw').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c){csel(c);$('csw').querySelector(`[data-c="${c}"]`).focus()}};$('ccol').oninput=()=>csel($('ccol').value);
 const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=false;e&&e.focus()};
 const copen=c=>{ced=c?c.id:null;const l=G.list(),u=new Set(l.map(x=>x.color.toLowerCase()));$('cnm').value=c?c.name:'';csel(c?c.color:PAL.find(x=>!u.has(x))||PAL[0]);
-  $('cet').textContent=c?'カテゴリを編集':G.title();$('cdb').hidden=!c;$('cmvb').hidden=!c||!G.used(c);$('cml').textContent='削除するときの、'+G.w+'の移し先';$('cmv').innerHTML='<option value="">選んでください</option>'+l.filter(x=>x.id!==ced).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('cet').textContent=c?G.head:G.title();$('cdb').hidden=!c;$('cmvb').hidden=!c||!G.used(c);$('cml').textContent='削除するときの、'+G.w+'の移し先';$('cmv').innerHTML='<option value="">選んでください</option>'+l.filter(x=>x.id!==ced).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(G.none?`<option value="${G.none.id}">未設定にする</option>`:'');
   $('cerr').hidden=true;$('cedlg').showModal();$('cet').focus();$('cedlg').scrollTop=0};
 $('cecl').onclick=()=>$('cedlg').close();
 $('cef').onsubmit=e=>{e.preventDefault();const name=$('cnm').value.trim(),color=$('ccol').value;if(!name)return cfail('名前を入れてください。',$('cnm'));
   try{if(G.list().some(c=>c.id!==ced&&c.name===name))return cfail('同じ名前のカテゴリがあります。別の名前にしてください。',$('cnm'));
     G.put(ced,name,color);$('cedlg').close();gdraw()}catch{cfail('この端末に保存できませんでした。もう一度押してください。')}};
-$('cdel').onclick=()=>{try{const l=G.list(),c=l.find(x=>x.id===ced),to=l.find(x=>x.id===$('cmv').value);if(!c)return $('cedlg').close();
+$('cdel').onclick=()=>{try{const l=G.list(),c=l.find(x=>x.id===ced),to=l.find(x=>x.id===$('cmv').value)||($('cmv').value&&G.none);if(!c)return $('cedlg').close();
   if(l.length<2)return cfail('最後の1つは削除できません。');
   if(G.used(c)&&!to){$('cmvb').hidden=false;return cfail('このカテゴリの'+G.w+'があります。移し先を選んでから、もう一度押してください。',$('cmv'))}
   const n=G.count(c),u=G.del(c,to||c);$('cedlg').close();$('gdlg').close();toast(`「${c.name}」を削除しました`+(n?`(${n}件を移動)`:''),u)}catch{cfail('削除できませんでした。もう一度押してください。')}};
@@ -582,9 +589,9 @@ $('ccl').onclick=()=>$('cdlg').close();
 $('clist').onclick=e=>{const a=e.target.closest('a');if(!a)return;const l=plans(),k=seen(),n={};for(const x of l)if(k[x.k])n[x.k]=k[x.k];
   const x=l.find(x=>x.k===a.dataset.k);if(x)n[x.k]=psig(x);try{store?.setItem(CK,JSON.stringify(n))}catch{}setTimeout(cdraw,300)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;kauto();kdraw();if(!ready)return;try{sweep()}catch{}draw()});
-const load=()=>{SC=scread();scdraw();try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw();try{sweep()}catch{}}catch{ready=false;$('add').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
+const load=()=>{SC=scread();scdraw();PC=pcread();pcdraw();try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw();try{sweep()}catch{}}catch{ready=false;$('add').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
-addEventListener('storage',e=>{if(e.key===KEY||e.key===SK2||e.key===null)load();if(e.key===KK||e.key===null)kload()});
+addEventListener('storage',e=>{if(e.key===KEY||e.key===SK2||e.key===PK||e.key===null)load();if(e.key===KK||e.key===null)kload()});
 // 「競馬」を作る前に「その他」で登録した競馬のサービスを、一度だけ移す
 try{if(store&&!store.getItem('subsc.m1')){const n=read(),f=s=>s.cat==='その他'&&/keiba|pakara|競馬/i.test(s.name);if(n.some(f))write(n.map(s=>f(s)?{...s,cat:'競馬'}:s));store.setItem('subsc.m1','1')}}catch{}
 go((()=>{try{return store?.getItem('subsc.tab')==='k'?'k':'s'}catch{return's'}})());kload();load();last();
