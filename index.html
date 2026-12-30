@@ -733,7 +733,7 @@ $('pdel').onclick=()=>{const x=P.find(y=>y.id===pid);if(!x)return $('pdlg').clos
 // 貼り付けた文字から、残高と期限の候補を探す。文字そのものは保存しない
 const QK=[['p-rakuten',/楽天|rakuten/gi],['p-paypay',/paypay/gi],['p-ponta',/ponta/gi],['p-v',/v\s?ポイント|v\s?point|vpass/gi],['p-mile',/マイル|マイレージ|\bJAL\b|\bANA\b/gi]];
 // 丸付きの数字は、画面の「?」などの印を読み間違えたものなので、先に消す
-const qread=t=>{const L=t.replace(/[\u2460-\u24ff\u2776-\u2793®©]/g,' ').normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim()),all=L.join('\n');
+const qread=t=>{const L=t.replace(/[\u2460-\u24ff\u2776-\u2793®©]/g,' ').normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim().replace(/^P$/i,'')),all=L.join('\n');
   // only: 数字だけの行を読む。画像の文字では、0がアルファベットのOになることがある
   const c=[],add=(k,n,v)=>{if(v<=999999999&&!c.some(x=>x.k===k))c.push({k,n,v})},U='(?:ポイント|pt|p|マイル)?',only=x=>{if(/^[Oo][\s>]*$/.test(x||''))return 0;const m=new RegExp('^(\\d{1,9})\\s*'+U+'[\\s>]*$','i').exec(x||'');return m?+m[1]:null};
   // 見出しが2つ以上続き、その後に同じ数の数字が続くときは、並びの順に組み合わせる
@@ -741,7 +741,7 @@ const qread=t=>{const L=t.replace(/[\u2460-\u24ff\u2776-\u2793®©]/g,' ').norma
   for(let i=0;i<N.length;i++){let k=0;while(lab(N[i+k]))k++;if(k<2)continue;const g=N.slice(i,i+k).map(lab),v=N.slice(i+k,i+2*k).map(only);
     if(v.length===k&&v.every(x=>x!==null)&&only(N[i+2*k])===null&&new Set(g).size===k)g.forEach((q,j)=>{if(q==='nam'&&g.includes('lim')&&!g.includes('nor')&&!g.includes('all'))q='nor';add(q,{lim:'期間限定',nor:'通常',all:'全部',nam:'ポイント名の横'}[q],v[j])});i+=k-1}
   // 見出しと同じ行の右、なければすぐ次の行(空行は飛ばす)が数字だけのとき、それを残高とみる
-  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)?]+/,'').replace(/[\s>]+$/,'');const h=N.slice(0,L.slice(0,i+1).filter(Boolean).length),j=h.length;
+  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)?]+/,'').replace(/[\s>)]+$/,'');const h=N.slice(0,L.slice(0,i+1).filter(Boolean).length),j=h.length;
     // 見出しにくっついた1けたの数字は、次の行に2けた以上の数字があれば、印の読み間違いとみる
     if(z&&!(/^\d$/.test(z)&&/\S$/.test(L[i].slice(0,L[i].lastIndexOf(z)))&&only(N[j])>9))return only(z);
     if(lab(h[j-2])&&only(N[j])!==null&&only(N[j+1])!==null)return null;return only(N[j])};
@@ -750,23 +750,28 @@ const qread=t=>{const L=t.replace(/[\u2460-\u24ff\u2776-\u2793®©]/g,' ').norma
   // 全部の数字がなく、通常と期間限定に分かれているときは、足したものを候補にする
   const nl=['nor','lim'].map(k=>c.find(x=>x.k===k));if(nl[0]&&nl[1]&&!c.some(x=>x.k==='all'))c.unshift({k:'all',n:'合計',v:nl[0].v+nl[1].v,sum:1});
   // 「付与予定」「総獲得」などの数字は、今の残高ではないので使わない
-  for(let i=0;i<L.length;i++){const m=/^(\d{1,9})\s*(?:ポイント|pt|p|マイル)[\s>]*$/i.exec(L[i]);if(m&&!/予定|獲得|付与|履歴|もらえる/.test(L.slice(0,i).filter(Boolean).pop()||'')){add('one','ポイントの数字',+m[1]);break}}
+  for(let i=0;i<L.length;i++){const m=/^(\d{1,9})\s*(?:ポイント|pt|p|マイル)[\s>]*$/i.exec(L[i]);if(m&&!/予定|獲得|付与|履歴|もらえる|限定/.test(L.slice(0,i).filter(Boolean).pop()||'')){add('one','ポイントの数字',+m[1]);break}}
   let exp='';for(let i=0;i<L.length&&!exp;i++){if(!/有効期限|失効|期限/.test(L[i]))continue;for(const x of [L[i],L[i+1]||'',L[i+2]||'']){const m=/(?:(20\d\d)\s*[年\/.-]\s*)?(\d{1,2})\s*[月\/.-]\s*(\d{1,2})(?!\d)/.exec(x);if(!m)continue;
     const mk=y=>y+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'),y=today().getFullYear();let d=mk(m[1]||y);if(!m[1]&&d<iso(today()))d=mk(y+1);if(day(d)){exp=d;break}}}
   let to='',top=0;for(const[i,re]of QK){const n=(all.match(re)||[]).length;if(n>top&&P.some(x=>x.id===i)){top=n;to=i}}
-  return{c,exp,to}};
+  // 「うち期間限定」とあれば、上の数字は期間限定を含んでいる
+  return{c,exp,to,inc:/(?:うち|内)\s*\)?\s*期間限定|期間限定[^\n]{0,8}(?:を)?含/.test(all)}};
 let Q=null;
 const qset=v=>{$('qba').value=v;qchip()},qchip=()=>{for(const b of $('qch').children)b.setAttribute('aria-pressed',b.dataset.v===$('qba').value)};
 // 期間限定の分をどこに入れるか。つながっている下の行から探し、なければ新しく作る
 const qunder=(l,i)=>l.filter(y=>y.par===i).flatMap(y=>[y,...qunder(l,y.id)]);
 const qlim=(l,x)=>{const d=qunder(l,x.id);return d.find(y=>/限定/.test(y.name))||{id:'',name:x.name.replace(/ポイント$/,'')+' 期間限定ポイント',par:x.id==='p-ponta'&&d.some(y=>y.id==='p-recruit')?'p-recruit':x.id}};
 const qtwo=()=>!$('qlb').hidden&&$('qlc').checked;
+// 期間限定を分けて入れるときは、二重にならないよう「合計」と「期間限定」の候補を出さない
+const qbtn=()=>{const q=(Q?.c||[]).filter(c=>!qtwo()||c.k!=='all'&&c.v!==Q.c.find(y=>y.k==='lim').v).filter((c,i,l)=>l.findIndex(y=>y.v===c.v)===i);$('qch').innerHTML=(q.length>1?q:[]).map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.n} ${pnum(c.v)}</button>`).join('')};
 const qpick=()=>{const x=P.find(y=>y.id===$('qto').value),c=Q?.c||[],g=(...k)=>k.map(q=>c.find(y=>y.k===q)).find(Boolean),L=g('lim');$('qlb').hidden=true;if(!x)return;$('qex').value=Q?.exp||x.exp;
-  const lim=/限定/.test(x.name);if(L&&!lim&&g('nor','all')){const t=qlim(P,x);$('qln').textContent='期間限定 '+pnum(L.v)+'P を「'+t.name+'」に'+(t.id?'':'(新しく作って)')+'入れる';$('qlb').hidden=false}
-  // 期間限定を分けるときは「通常」。「通常」がなければ、全部から期間限定を引く
-  const a=g('all'),v=lim?L:qtwo()?g('nor')||(a.v>=L.v?{v:a.v-L.v}:a):g('all','nam','nor','one');qset(v?v.v:'');
-  $('qms').firstChild.textContent=!Q?'':!c.length?'残高を読み取れませんでした。下に直接入れてください。':!v?'この種類の残高は見つかりませんでした。候補から選ぶか、直接入れてください。':'読み取りました。合っているか見てから保存してください。'+(v.sum?'残高は、通常と期間限定を足した数字です。':'')+(Q.exp?'':x.exp?'期限は見つからなかったので、前のままです。':'期限は見つかりませんでした。')};
-const qgo=()=>{$('qerr').hidden=true;$('qlc').checked=true;$('qlb').hidden=true;const t=$('qtx').value;Q=t.trim()?qread(t):null;const q=(Q?.c||[]).filter((c,i,l)=>l.findIndex(y=>y.v===c.v)===i);$('qch').innerHTML=(q.length>1?q:[]).map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.n} ${pnum(c.v)}</button>`).join('');if(Q?.to)$('qto').value=Q.to;
+  const lim=/限定/.test(x.name),a=g('all'),o=g('nam','one');if(L&&!lim&&(a||o||g('nor'))){const t=qlim(P,x);$('qln').textContent='期間限定 '+pnum(L.v)+'P を「'+t.name+'」に'+(t.id?'':'(新しく作って)')+'入れる';$('qlb').hidden=false}
+  qbtn();const w=!lim&&!$('qlb').hidden&&!$('qlc').checked&&qlim(P,x);
+  // 期間限定を分けるときは「通常」。なければ、期間限定を含む数字から引く。含むかどうか分からないときは、そのままにして知らせる
+  const two=qtwo(),t=two&&!g('nor')&&(a||Q.inc&&o),q=two&&!g('nor')&&!a&&!Q.inc&&o&&o.v>=L.v;
+  const v=lim?L:!two?g('all','nam','nor','one'):g('nor')||(t&&t.v>=L.v?{v:t.v-L.v}:a||o);qset(v?v.v:'');
+  $('qms').firstChild.textContent=!Q?'':!c.length?'残高を読み取れませんでした。下に直接入れてください。':!v?'この種類の残高は見つかりませんでした。候補から選ぶか、直接入れてください。':'読み取りました。合っているか見てから保存してください。'+(v.sum?'残高は、通常と期間限定を足した数字です。':'')+(w&&w.id&&w.bal?'「'+w.name+'」にも'+pnum(w.bal)+'Pあるので、このまま保存すると二重になります。':'')+(t?'残高は、期間限定を引いた数字です。':'')+(q?'残高が期間限定を含む数字なら、'+pnum(o.v-L.v)+'に直してください。':'')+(L&&Q.exp?'期限がどちらの分か、確かめてください。':'')+(Q.exp?'':x.exp?'期限は見つからなかったので、前のままです。':'期限は見つかりませんでした。')};
+const qgo=()=>{$('qerr').hidden=true;$('qlc').checked=true;$('qlb').hidden=true;const t=$('qtx').value;Q=t.trim()?qread(t):null;qbtn();if(Q?.to)$('qto').value=Q.to;
   $('qms').firstChild.textContent=Q&&!$('qto').value?'どのポイントか選んでください。':'';if(!Q)return qset('');qpick()};
 const qclose=()=>{$('qtx').value='';Q=null;$('qdlg').close()};
 const qfail=(t,e)=>{$('qerr').textContent=t;$('qerr').hidden=false;e?.focus()};
