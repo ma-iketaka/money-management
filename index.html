@@ -200,7 +200,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #plist .n,#plist .p{font-size:14px}#plist small{font-size:11px;line-height:1.4}#plist .non{font-weight:400;font-size:11px;color:var(--sub)}#plist a{white-space:nowrap;color:var(--claret);font-weight:500;padding:4px 0}
 #plist ul{margin-inline-start:7px}#plist ul>li{position:relative;padding-inline-start:18px}#plist ul>li::before{content:"";position:absolute;inset:0 auto 0 0;border-inline-start:2px solid var(--k)}#plist ul>li:last-child::before{height:21px;inset-block-end:auto}
 #plist ul>li::after{content:"";position:absolute;left:0;top:20px;width:13px;border-top:2px solid var(--k)}#plist ul .row{min-height:40px}
-#ps .hd h2{margin-inline-end:auto}#ps .hd{gap:8px}#qtx{width:100%;height:84px;font-size:16px}#qch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#qch:empty{display:none}#qch .btn{height:auto;min-height:40px;padding:4px 10px;font-size:13px}#qch [aria-pressed=true]{background:light-dark(#990f3d,#c42b5c);color:#fff;border-color:transparent}
+#ps .hd h2{margin-inline-end:auto}#ps .hd{gap:8px}#qtx{width:100%;height:84px;font-size:16px}#qch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#qch:empty{display:none}#qlb:not([hidden]){display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0 0;font-size:14px;line-height:1.4}#qlb input{flex:none;width:22px;height:22px;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:light-dark(#990f3d,#c42b5c)}#qch .btn{height:auto;min-height:40px;padding:4px 10px;font-size:13px}#qch [aria-pressed=true]{background:light-dark(#990f3d,#c42b5c);color:#fff;border-color:transparent}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 /* 設定とバックアップは編集モードのときだけ出す。記録がまだないときと、データを読めないときは、いつも出す */
@@ -259,6 +259,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <label for="qtx">コピーした文字</label><textarea id="qtx" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここを長押しして「ペースト」"></textarea><p id="qms" role="status"><small></small></p>
 <label for="qto">どのポイント?</label><select id="qto"></select>
 <div class="pair"><div><label for="qba">残高(ポイント)</label><input id="qba" inputmode="numeric" autocomplete="off"></div><div><label for="qex">有効期限 <small>(任意)</small></label><input type="date" id="qex"></div></div><div id="qch" role="group" aria-label="読み取れた残高の候補"></div>
+<label id="qlb" class="ck" hidden><input type="checkbox" id="qlc" checked><span id="qln"></span></label>
 <p id="qerr" class="err" role="alert" hidden></p><p><small>貼り付けた文字は保存しません。残高と期限だけを保存します。</small></p>
 <div class="act"><button type="button" class="btn" id="qcancel">キャンセル</button><button class="btn main">保存</button></div></form></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
@@ -733,8 +734,13 @@ $('pdel').onclick=()=>{const x=P.find(y=>y.id===pid);if(!x)return $('pdlg').clos
 const QK=[['p-rakuten',/楽天|rakuten/gi],['p-paypay',/paypay/gi],['p-ponta',/ponta/gi],['p-v',/v\s?ポイント|v\s?point|vpass/gi],['p-mile',/マイル|マイレージ|\bJAL\b|\bANA\b/gi]];
 const qread=t=>{const L=t.normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim()),all=L.join('\n');
   const c=[],add=(k,n,v)=>{if(v<=999999999&&!c.some(x=>x.k===k))c.push({k,n,v})},U='(?:ポイント|pt|p|マイル)?',only=x=>{const m=new RegExp('^(\\d{1,9})\\s*'+U+'[\\s>]*$','i').exec(x||'');return m?+m[1]:null};
+  // 見出しが2つ以上続き、その後に同じ数の数字が続くときは、並びの順に組み合わせる
+  const N=L.filter(Boolean),lab=x=>!x||x.length>20||/\d|予定|獲得|履歴/.test(x)||!/(?:ポイント|マイル)[)\s>]*$/.test(x)?'':/限定/.test(x)?'lim':/通常/.test(x)?'nor':/保有|利用可能|合計/.test(x)?'all':/^(?:paypay|ponta|v|楽天)\s?ポイント[\s>]*$/i.test(x)?'nam':'';
+  for(let i=0;i<N.length;i++){let k=0;while(lab(N[i+k]))k++;if(k<2)continue;const g=N.slice(i,i+k).map(lab),v=N.slice(i+k,i+2*k).map(only);
+    if(v.length===k&&v.every(x=>x!==null)&&only(N[i+2*k])===null&&new Set(g).size===k)g.forEach((q,j)=>{if(q==='nam'&&g.includes('lim')&&!g.includes('nor')&&!g.includes('all'))q='nor';add(q,{lim:'期間限定',nor:'通常',all:'全部',nam:'ポイント名の横'}[q],v[j])});i+=k-1}
   // 見出しと同じ行の右、なければすぐ次の行(空行は飛ばす)が数字だけのとき、それを残高とみる
-  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)®]+/,'').replace(/[\s>]+$/,'');if(z)return only(z);let j=i+1;while(j<L.length&&!L[j])j++;return only(L[j])};
+  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)®]+/,'').replace(/[\s>]+$/,'');if(z)return only(z);const h=N.slice(0,L.slice(0,i+1).filter(Boolean).length),j=h.length;
+    if(lab(h[j-2])&&only(N[j])!==null&&only(N[j+1])!==null)return null;return only(N[j])};
   const R=[['all','全部',/(?:(?:総?保有|利用可能|所持|合計|現在の?)[^\d\n]{0,4}(?:ポイント|マイル)(?:数|残高|合計)?|(?:ポイント|マイル)(?:残高|数|合計))/],['nor','通常',/通常ポイント|ポイント\s*\(?通常\)?/],['lim','期間限定',/ポイント\s*\(?期間限定\)?|(?:期間)?限定(?:ポイント)?/],['nam','ポイント名の横',/(?:paypay|ponta|v|楽天)\s?(?:ポイント|point)/i]];
   for(const[k,n,re]of R)for(let i=0;i<L.length;i++){const v=near(re,i);if(v!==null){add(k,n,v);break}}
   // 全部の数字がなく、通常と期間限定に分かれているときは、足したものを候補にする
@@ -747,20 +753,27 @@ const qread=t=>{const L=t.normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}(
   return{c,exp,to}};
 let Q=null;
 const qset=v=>{$('qba').value=v;qchip()},qchip=()=>{for(const b of $('qch').children)b.setAttribute('aria-pressed',b.dataset.v===$('qba').value)};
-// 期間限定を別に登録していれば「通常」、なければ「全部」を選んでおく
-const qpick=()=>{const x=P.find(y=>y.id===$('qto').value),c=Q?.c||[],g=(...k)=>k.map(q=>c.find(y=>y.k===q)).find(Boolean);if(!x)return;$('qex').value=Q?.exp||x.exp;
-  const lim=/限定/.test(x.name),sp=P.some(y=>y.par===x.id&&/限定/.test(y.name)),v=lim?g('lim'):sp?g('nor','all','nam','one'):g('all','nam','nor','one');qset(v?v.v:'');
+// 期間限定の分をどこに入れるか。つながっている下の行から探し、なければ新しく作る
+const qunder=(l,i)=>l.filter(y=>y.par===i).flatMap(y=>[y,...qunder(l,y.id)]);
+const qlim=(l,x)=>{const d=qunder(l,x.id);return d.find(y=>/限定/.test(y.name))||{id:'',name:x.name.replace(/ポイント$/,'')+' 期間限定ポイント',par:x.id==='p-ponta'&&d.some(y=>y.id==='p-recruit')?'p-recruit':x.id}};
+const qtwo=()=>!$('qlb').hidden&&$('qlc').checked;
+const qpick=()=>{const x=P.find(y=>y.id===$('qto').value),c=Q?.c||[],g=(...k)=>k.map(q=>c.find(y=>y.k===q)).find(Boolean),L=g('lim');$('qlb').hidden=true;if(!x)return;$('qex').value=Q?.exp||x.exp;
+  const lim=/限定/.test(x.name);if(L&&!lim&&g('nor','all')){const t=qlim(P,x);$('qln').textContent='期間限定 '+pnum(L.v)+'P を「'+t.name+'」に'+(t.id?'':'(新しく作って)')+'入れる';$('qlb').hidden=false}
+  // 期間限定を分けるときは「通常」。「通常」がなければ、全部から期間限定を引く
+  const a=g('all'),v=lim?L:qtwo()?g('nor')||(a.v>=L.v?{v:a.v-L.v}:a):g('all','nam','nor','one');qset(v?v.v:'');
   $('qms').firstChild.textContent=!Q?'':!c.length?'残高を読み取れませんでした。下に直接入れてください。':!v?'この種類の残高は見つかりませんでした。候補から選ぶか、直接入れてください。':'読み取りました。合っているか見てから保存してください。'+(v.sum?'残高は、通常と期間限定を足した数字です。':'')+(Q.exp?'':x.exp?'期限は見つからなかったので、前のままです。':'期限は見つかりませんでした。')};
-const qgo=()=>{$('qerr').hidden=true;const t=$('qtx').value;Q=t.trim()?qread(t):null;const q=(Q?.c||[]).filter((c,i,l)=>l.findIndex(y=>y.v===c.v)===i);$('qch').innerHTML=(q.length>1?q:[]).map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.n} ${pnum(c.v)}</button>`).join('');if(Q?.to)$('qto').value=Q.to;
+const qgo=()=>{$('qerr').hidden=true;$('qlc').checked=true;$('qlb').hidden=true;const t=$('qtx').value;Q=t.trim()?qread(t):null;const q=(Q?.c||[]).filter((c,i,l)=>l.findIndex(y=>y.v===c.v)===i);$('qch').innerHTML=(q.length>1?q:[]).map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.n} ${pnum(c.v)}</button>`).join('');if(Q?.to)$('qto').value=Q.to;
   $('qms').firstChild.textContent=Q&&!$('qto').value?'どのポイントか選んでください。':'';if(!Q)return qset('');qpick()};
 const qclose=()=>{$('qtx').value='';Q=null;$('qdlg').close()};
 const qfail=(t,e)=>{$('qerr').textContent=t;$('qerr').hidden=false;e?.focus()};
 $('ppst').onclick=()=>{$('qto').innerHTML='<option value="">選んでください</option>'+P.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('');$('qtx').value='';$('qex').value='';qgo();$('toast').hidden=true;$('qdlg').showModal();$('qt').focus();$('qdlg').scrollTop=0;
   navigator.clipboard?.readText?.().then(t=>{if($('qdlg').open&&!$('qtx').value&&t){$('qtx').value=t.slice(0,20000);qgo()}}).catch(()=>{})};
-$('qtx').oninput=qgo;$('qto').onchange=qpick;$('qba').oninput=qchip;$('qch').onclick=e=>{const b=e.target.closest('button');if(b)qset(b.dataset.v)};
+$('qtx').oninput=qgo;$('qto').onchange=qpick;$('qlc').onchange=qpick;$('qba').oninput=qchip;$('qch').onclick=e=>{const b=e.target.closest('button');if(b)qset(b.dataset.v)};
 $('qcancel').onclick=qclose;$('qdlg').addEventListener('close',()=>{$('qtx').value='';Q=null});
 $('qf').onsubmit=e=>{e.preventDefault();const i=$('qto').value,b=$('qba').value.normalize('NFKC').replace(/[,\sPp]/g,'');if(!i)return qfail('どのポイントか選んでください。',$('qto'));if(!/^\d{1,9}$/.test(b))return qfail('残高は数字で入れてください(例 1200)。',$('qba'));if($('qex').validity.badInput)return qfail('有効期限を正しく選んでください。',$('qex'));
-  try{const l=pnow(),x=l.find(y=>y.id===i);if(!x)return qfail('このポイントは削除されています。');const o=psaved()?l.map(y=>({...y})):null;pwrite(l.map(y=>y.id===i?{...y,bal:+b,exp:$('qex').value,upd:iso(today())}:y));qclose();toast(x.name+'を'+pnum(+b)+'Pにしました',{pall:o||l})}catch{qfail('この端末に保存できませんでした。もう一度押してください。')}};
+  try{const l=pnow(),x=l.find(y=>y.id===i);if(!x)return qfail('このポイントは削除されています。');const o=psaved()?l.map(y=>({...y})):null;let n=l.map(y=>y.id===i?{...y,bal:+b,exp:$('qex').value,upd:iso(today())}:y),ex='';
+    if(qtwo()){const v=Q.c.find(y=>y.k==='lim').v,t=qlim(l,x),u=iso(today());ex='、期間限定を'+pnum(v)+'P';n=t.id?n.map(y=>y.id===t.id?{...y,bal:v,exp:v?y.exp:'',upd:u}:y):n.concat({id:id(),name:t.name,bal:v,exp:'',rate:x.rate,par:t.par,url:'',col:'',upd:u})}
+    pwrite(n);qclose();toast(x.name+'を'+pnum(+b)+'P'+ex+'にしました',{pall:o||l})}catch{qfail('この端末に保存できませんでした。もう一度押してください。')}};
 const go=t=>{document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 // ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
