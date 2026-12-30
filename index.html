@@ -200,6 +200,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #plist .n,#plist .p{font-size:14px}#plist small{font-size:11px;line-height:1.4}#plist .non{font-weight:400;font-size:11px;color:var(--sub)}#plist a{white-space:nowrap;color:var(--claret);font-weight:500;padding:4px 0}
 #plist ul{margin-inline-start:7px}#plist ul>li{position:relative;padding-inline-start:18px}#plist ul>li::before{content:"";position:absolute;inset:0 auto 0 0;border-inline-start:2px solid var(--k)}#plist ul>li:last-child::before{height:21px;inset-block-end:auto}
 #plist ul>li::after{content:"";position:absolute;left:0;top:20px;width:13px;border-top:2px solid var(--k)}#plist ul .row{min-height:40px}
+#ps .hd h2{margin-inline-end:auto}#ps .hd{gap:8px}#qtx{width:100%;height:84px;font-size:16px}#qch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#qch:empty{display:none}#qch .btn{height:auto;min-height:40px;padding:4px 10px;font-size:13px}#qch [aria-pressed=true]{background:light-dark(#990f3d,#c42b5c);color:#fff;border-color:transparent}
 /* カテゴリの編集 */
 .sset{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 /* 設定とバックアップは編集モードのときだけ出す。記録がまだないときと、データを読めないときは、いつも出す */
@@ -228,7 +229,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <div class="kb"><div class="seg"><label><input type="radio" name="kt" id="kvM" checked>月間</label><label><input type="radio" name="kt" id="kvY">年間</label></div><div class="seg"><label><input type="radio" name="kv" id="kvL" checked>明細</label><label><input type="radio" name="kv" id="kvC">カテゴリ別</label></div></div></div>
 <small id="kr"></small>
 <ul id="klist"></ul><p id="kno" hidden></p><button class="btn wide" id="kimp" hidden>過去データ(CSV)を読み込む</button><div class="kset"><label id="kst">月の始まり<select id="ksd"></select></label><button class="btn sm" id="kcat">カテゴリを編集</button></div></section>
-<section class="px" id="ps"><div class="hd"><h2 id="ph">期限が近い順</h2><button class="btn sm" id="pmode" aria-pressed="false">編集</button></div><p id="perr0" class="err" hidden>ポイントのデータを読み込めませんでした。データはそのまま残してあります。</p><ul id="plist"></ul><p><small>残高と期限は自分で入れたものです。線でつながっているサービスは、上のポイントとつながっています。会員番号やパスワードは登録しないでください。</small></p></section>
+<section class="px" id="ps"><div class="hd"><h2 id="ph">期限が近い順</h2><button class="btn sm" id="ppst">貼り付け</button><button class="btn sm" id="pmode" aria-pressed="false">編集</button></div><p id="perr0" class="err" hidden>ポイントのデータを読み込めませんでした。データはそのまま残してあります。</p><ul id="plist"></ul><p><small>残高と期限は自分で入れたものです。線でつながっているサービスは、上のポイントとつながっています。会員番号やパスワードは登録しないでください。</small></p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスク・家計簿・ポイントをまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
 <button class="btn main sx" id="add" disabled hidden>サブスクを登録</button>
@@ -254,6 +255,12 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <label for="pur">残高を見るページ <small>(任意)</small></label><input id="pur" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://">
 <p id="perr" class="err" role="alert" hidden></p><div class="drow"><button type="button" class="btn dl" id="pdel" hidden>これを削除</button></div>
 <div class="act"><button type="button" class="btn" id="pcancel">キャンセル</button><button class="btn main">保存</button></div></form></dialog>
+<dialog id="qdlg" aria-labelledby="qt"><form id="qf" novalidate><h2 id="qt" tabindex="-1">貼り付けて読み取る</h2>
+<label for="qtx">コピーした文字</label><textarea id="qtx" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここを長押しして「ペースト」"></textarea><p id="qms" role="status"><small></small></p>
+<label for="qto">どのポイント?</label><select id="qto"></select>
+<div class="pair"><div><label for="qba">残高(ポイント)</label><input id="qba" inputmode="numeric" autocomplete="off"></div><div><label for="qex">有効期限 <small>(任意)</small></label><input type="date" id="qex"></div></div><div id="qch" role="group" aria-label="読み取れた残高の候補"></div>
+<p id="qerr" class="err" role="alert" hidden></p><p><small>貼り付けた文字は保存しません。残高と期限だけを保存します。</small></p>
+<div class="act"><button type="button" class="btn" id="qcancel">キャンセル</button><button class="btn main">保存</button></div></form></dialog>
 <dialog id="ydlg" role="alertdialog" aria-labelledby="yt" aria-describedby="yb"><h2 id="yt"></h2><p id="yb"></p>
 <button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></dialog>
 <dialog id="bdlg" aria-labelledby="bt" aria-describedby="bb"><h2 id="bt" tabindex="-1">バックアップをとりませんか?</h2><p id="bb"></p><p><small>データはこのiPhoneの中だけにあります。故障やアイコンの削除に備えて、ファイルに残しておくと安心です。</small></p>
@@ -695,7 +702,7 @@ const pwrite=l=>{if(store)store.setItem(PT,JSON.stringify({v:1,items:l}));P=l;pd
 const pload=()=>{try{P=pnow();pok=true}catch{pok=false}pdraw()};
 const pnum=n=>n.toLocaleString('ja-JP');
 function pdraw(){
-  $('perr0').hidden=pok;document.body.classList.toggle('vp',pok&&!pem&&psaved());$('pmode').hidden=!pok;$('padd').hidden=!pok||!pem;if(!pok){$('plist').innerHTML='';return}
+  $('perr0').hidden=pok;document.body.classList.toggle('vp',pok&&!pem&&psaved());$('pmode').hidden=!pok;$('ppst').hidden=!pok||pem||!P.length;$('padd').hidden=!pok||!pem;if(!pok){$('plist').innerHTML='';return}
   $('pmode').textContent=pem?'完了':'編集';$('pmode').setAttribute('aria-pressed',pem);$('ph').textContent=pem?'押して編集':'期限が近い順';
   const t=today(),left=x=>Math.round((parse(x.exp)-t)/864e5),has=P.filter(x=>x.bal!==null),yn=x=>x.bal*x.rate,sum=l=>Math.floor(l.reduce((n,x)=>n+yn(x),0)+1e-6);
   const live=has.filter(x=>!x.exp||left(x)>=0),near=live.filter(x=>x.exp&&x.bal&&left(x)<=30);
@@ -722,6 +729,35 @@ $('pf').onsubmit=e=>{e.preventDefault();const name=$('pnm').value.trim(),b=$('pb
     pwrite(pfix(o?l.map(y=>y.id===pid?x:y):l.concat(x)));$('pdlg').close();toast(o?'変更を保存しました':'追加しました')}catch{pfail('この端末に保存できませんでした。もう一度押してください。')}};
 $('pdel').onclick=()=>{const x=P.find(y=>y.id===pid);if(!x)return $('pdlg').close();const n=P.filter(y=>y.par===pid).length,o=P.find(y=>y.id===x.par);ask('このポイントを削除しますか?',x.name+(x.bal!==null?'\n'+pnum(x.bal)+'P':'')+(n?'\n\nつながっている'+n+'件は消えず、'+(o?'「'+o.name+'」につながります。':'つながりが外れます。'):''),'削除する',()=>{
   try{const l=pnow();pwrite(pfix(l.filter(y=>y.id!==x.id).map(y=>y.par===x.id?{...y,par:x.par}:y)));$('pdlg').close();toast('削除しました',{pall:l})}catch{pfail('削除できませんでした。もう一度押してください。')}})};
+// 貼り付けた文字から、残高と期限の候補を探す。文字そのものは保存しない
+const QK=[['p-rakuten',/楽天|rakuten/gi],['p-paypay',/paypay/gi],['p-ponta',/ponta/gi],['p-v',/v\s?ポイント|v\s?point|vpass/gi],['p-mile',/マイル|マイレージ|\bJAL\b|\bANA\b/gi]];
+const qread=t=>{const L=t.normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim()),all=L.join('\n');
+  const c=[],add=(k,n,v)=>{if(v<=999999999&&!c.some(x=>x.k===k))c.push({k,n,v})},U='(?:ポイント|pt|p|マイル)?',only=x=>{const m=new RegExp('^(\\d{1,9})\\s*'+U+'$','i').exec(x||'');return m?+m[1]:null};
+  // 見出しと同じ行の右、なければすぐ次の行(空行は飛ばす)が数字だけのとき、それを残高とみる
+  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)®]+/,'').replace(/[\s>]+$/,'');if(z)return only(z);let j=i+1;while(j<L.length&&!L[j])j++;return only(L[j])};
+  const R=[['all','全部',/(?:(?:総?保有|利用可能|所持|合計|現在の?)[^\d\n]{0,4}(?:ポイント|マイル)(?:数|残高|合計)?|(?:ポイント|マイル)(?:残高|数|合計))/],['nor','通常',/通常ポイント/],['lim','期間限定',/(?:期間)?限定(?:ポイント)?/],['nam','ポイント名の横',/(?:paypay|ponta|v|楽天)\s?(?:ポイント|point)/i]];
+  for(const[k,n,re]of R)for(let i=0;i<L.length;i++){const v=near(re,i);if(v!==null){add(k,n,v);break}}
+  for(const x of L){const m=/^(\d{1,9})\s*(?:ポイント|pt|p|マイル)$/i.exec(x);if(m){add('one','ポイントの数字',+m[1]);break}}
+  let exp='';for(let i=0;i<L.length&&!exp;i++){if(!/有効期限|失効|期限/.test(L[i]))continue;for(const x of [L[i],L[i+1]||'',L[i+2]||'']){const m=/(?:(20\d\d)\s*[年\/.-]\s*)?(\d{1,2})\s*[月\/.-]\s*(\d{1,2})(?!\d)/.exec(x);if(!m)continue;
+    const mk=y=>y+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'),y=today().getFullYear();let d=mk(m[1]||y);if(!m[1]&&d<iso(today()))d=mk(y+1);if(day(d)){exp=d;break}}}
+  let to='',top=0;for(const[i,re]of QK){const n=(all.match(re)||[]).length;if(n>top&&P.some(x=>x.id===i)){top=n;to=i}}
+  return{c,exp,to}};
+let Q=null;
+const qset=v=>{$('qba').value=v;qchip()},qchip=()=>{for(const b of $('qch').children)b.setAttribute('aria-pressed',b.dataset.v===$('qba').value)};
+// 期間限定を別に登録していれば「通常」、なければ「全部」を選んでおく
+const qpick=()=>{const x=P.find(y=>y.id===$('qto').value),c=Q?.c||[],g=(...k)=>k.map(q=>c.find(y=>y.k===q)).find(Boolean);if(!x)return;$('qex').value=Q?.exp||x.exp;
+  const lim=/限定/.test(x.name),sp=P.some(y=>y.par===x.id&&/限定/.test(y.name)),v=lim?g('lim'):sp?g('nor','all','nam','one'):g('all','nam','nor','one');qset(v?v.v:'');
+  $('qms').firstChild.textContent=!Q?'':!c.length?'残高を読み取れませんでした。下に直接入れてください。':!v?'この種類の残高は見つかりませんでした。候補から選ぶか、直接入れてください。':'読み取りました。合っているか見てから保存してください。'+(Q.exp?'':x.exp?'期限は見つからなかったので、前のままです。':'期限は見つかりませんでした。')};
+const qgo=()=>{$('qerr').hidden=true;const t=$('qtx').value;Q=t.trim()?qread(t):null;const q=(Q?.c||[]).filter((c,i,l)=>l.findIndex(y=>y.v===c.v)===i);$('qch').innerHTML=(q.length>1?q:[]).map(c=>`<button type="button" class="btn" data-v="${c.v}">${c.n} ${pnum(c.v)}</button>`).join('');if(Q?.to)$('qto').value=Q.to;
+  $('qms').firstChild.textContent=Q&&!$('qto').value?'どのポイントか選んでください。':'';if(!Q)return qset('');qpick()};
+const qclose=()=>{$('qtx').value='';Q=null;$('qdlg').close()};
+const qfail=(t,e)=>{$('qerr').textContent=t;$('qerr').hidden=false;e?.focus()};
+$('ppst').onclick=()=>{$('qto').innerHTML='<option value="">選んでください</option>'+P.map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('');$('qtx').value='';$('qex').value='';qgo();$('toast').hidden=true;$('qdlg').showModal();$('qt').focus();$('qdlg').scrollTop=0;
+  navigator.clipboard?.readText?.().then(t=>{if($('qdlg').open&&!$('qtx').value&&t){$('qtx').value=t.slice(0,20000);qgo()}}).catch(()=>{})};
+$('qtx').oninput=qgo;$('qto').onchange=qpick;$('qba').oninput=qchip;$('qch').onclick=e=>{const b=e.target.closest('button');if(b)qset(b.dataset.v)};
+$('qcancel').onclick=qclose;$('qdlg').addEventListener('close',()=>{$('qtx').value='';Q=null});
+$('qf').onsubmit=e=>{e.preventDefault();const i=$('qto').value,b=$('qba').value.normalize('NFKC').replace(/[,\sPp]/g,'');if(!i)return qfail('どのポイントか選んでください。',$('qto'));if(!/^\d{1,9}$/.test(b))return qfail('残高は数字で入れてください(例 1200)。',$('qba'));if($('qex').validity.badInput)return qfail('有効期限を正しく選んでください。',$('qex'));
+  try{const l=pnow(),x=l.find(y=>y.id===i);if(!x)return qfail('このポイントは削除されています。');const o=psaved()?l.map(y=>({...y})):null;pwrite(l.map(y=>y.id===i?{...y,bal:+b,exp:$('qex').value,upd:iso(today())}:y));qclose();toast(x.name+'を'+pnum(+b)+'Pにしました',{pall:o||l})}catch{qfail('この端末に保存できませんでした。もう一度押してください。')}};
 const go=t=>{document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 // ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
