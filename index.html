@@ -732,7 +732,8 @@ $('pdel').onclick=()=>{const x=P.find(y=>y.id===pid);if(!x)return $('pdlg').clos
   try{const l=pnow();pwrite(pfix(l.filter(y=>y.id!==x.id).map(y=>y.par===x.id?{...y,par:x.par}:y)));$('pdlg').close();toast('削除しました',{pall:l})}catch{pfail('削除できませんでした。もう一度押してください。')}})};
 // 貼り付けた文字から、残高と期限の候補を探す。文字そのものは保存しない
 const QK=[['p-rakuten',/楽天|rakuten/gi],['p-paypay',/paypay/gi],['p-ponta',/ponta/gi],['p-v',/v\s?ポイント|v\s?point|vpass/gi],['p-mile',/マイル|マイレージ|\bJAL\b|\bANA\b/gi]];
-const qread=t=>{const L=t.normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim()),all=L.join('\n');
+// 丸付きの数字は、画面の「?」などの印を読み間違えたものなので、先に消す
+const qread=t=>{const L=t.replace(/[\u2460-\u24ff\u2776-\u2793®©]/g,' ').normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}([ -]?\d{4}){2,}|\d{10,}/g,' ').replace(/(\d)\s*,\s*(?=\d{3}(?!\d))/g,'$1').trim()),all=L.join('\n');
   // only: 数字だけの行を読む。画像の文字では、0がアルファベットのOになることがある
   const c=[],add=(k,n,v)=>{if(v<=999999999&&!c.some(x=>x.k===k))c.push({k,n,v})},U='(?:ポイント|pt|p|マイル)?',only=x=>{if(/^[Oo][\s>]*$/.test(x||''))return 0;const m=new RegExp('^(\\d{1,9})\\s*'+U+'[\\s>]*$','i').exec(x||'');return m?+m[1]:null};
   // 見出しが2つ以上続き、その後に同じ数の数字が続くときは、並びの順に組み合わせる
@@ -740,7 +741,9 @@ const qread=t=>{const L=t.normalize('NFKC').split(/\n/).map(x=>x.replace(/\d{4}(
   for(let i=0;i<N.length;i++){let k=0;while(lab(N[i+k]))k++;if(k<2)continue;const g=N.slice(i,i+k).map(lab),v=N.slice(i+k,i+2*k).map(only);
     if(v.length===k&&v.every(x=>x!==null)&&only(N[i+2*k])===null&&new Set(g).size===k)g.forEach((q,j)=>{if(q==='nam'&&g.includes('lim')&&!g.includes('nor')&&!g.includes('all'))q='nor';add(q,{lim:'期間限定',nor:'通常',all:'全部',nam:'ポイント名の横'}[q],v[j])});i+=k-1}
   // 見出しと同じ行の右、なければすぐ次の行(空行は飛ばす)が数字だけのとき、それを残高とみる
-  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)®]+/,'').replace(/[\s>]+$/,'');if(z)return only(z);const h=N.slice(0,L.slice(0,i+1).filter(Boolean).length),j=h.length;
+  const near=(re,i)=>{const m=re.exec(L[i]);if(!m)return null;const z=L[i].slice(m.index+m[0].length).replace(/^[\s:>)?]+/,'').replace(/[\s>]+$/,'');const h=N.slice(0,L.slice(0,i+1).filter(Boolean).length),j=h.length;
+    // 見出しにくっついた1けたの数字は、次の行に2けた以上の数字があれば、印の読み間違いとみる
+    if(z&&!(/^\d$/.test(z)&&/\S$/.test(L[i].slice(0,L[i].lastIndexOf(z)))&&only(N[j])>9))return only(z);
     if(lab(h[j-2])&&only(N[j])!==null&&only(N[j+1])!==null)return null;return only(N[j])};
   const R=[['all','全部',/(?:(?:総?保有|利用可能|所持|合計|現在の?)[^\d\n]{0,4}(?:ポイント|マイル)(?:数|残高|合計)?|(?:ポイント|マイル)(?:残高|数|合計))/],['nor','通常',/通常ポイント|ポイント\s*\(?通常\)?/],['lim','期間限定',/ポイント\s*\(?期間限定\)?|(?:期間)?限定(?:ポイント)?/],['nam','ポイント名の横',/(?:paypay|ponta|v|楽天)\s?(?:ポイント|point)|^(?:ANA|JAL)?\s?マイル(?=[\s:]*\d|[\s>]*$)/i]];
   for(const[k,n,re]of R)for(let i=0;i<L.length;i++){const v=near(re,i);if(v!==null){add(k,n,v);break}}
