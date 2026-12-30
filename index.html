@@ -689,7 +689,9 @@ $('cdel').onclick=()=>{try{const l=G.list(),c=l.find(x=>x.id===ced),to=l.find(x=
   const n=G.count(c);ask('このカテゴリを削除しますか?',c.name+(n?'\n\n'+n+'件の'+G.w+'は「'+(to.name||'未設定')+'」に移ります。'+G.w+'は消えません。':''),'削除する',()=>cdel(c,to,n))}catch{cfail('削除できませんでした。もう一度押してください。')}};
 const cdel=(c,to,n)=>{try{const u=G.del(c,to||c);$('cedlg').close();$('gdlg').close();toast(`「${c.name}」を削除しました`+(n?`(${n}件を移動)`:''),u)}catch{cfail('削除できませんでした。もう一度押してください。')}};
 // 固定する部分の高さを測り、文字の折り返しや月の週数が変わっても合うようにする
-{const h=document.querySelector('header'),f=$('kfix'),m=()=>{const z=document.documentElement.style;z.setProperty('--hh',h.offsetHeight+'px');z.setProperty('--fh',f.offsetHeight+'px')};const o=new ResizeObserver(m);o.observe(h);o.observe(f);m()}
+// 固定する位置はヘッダーの高さで決める。iPhoneでは時計の所の余白が後から入るので、余白も含めて見張り、動かした時にも測り直す
+{const h=document.querySelector('header'),f=$('kfix');let a=-1,b=-1;const m=()=>{const x=h.offsetHeight,y=f.offsetHeight,z=document.documentElement.style;if(x!==a)z.setProperty('--hh',(a=x)+'px');if(y!==b)z.setProperty('--fh',(b=y)+'px')};
+  const o=new ResizeObserver(m);for(const e of [h,f])o.observe(e,{box:'border-box'});for(const e of ['resize','pageshow','scroll'])addEventListener(e,m,{passive:true});m()}
 const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC','kvM','kvY'])$(i).addEventListener('change',ktop);for(const i of ['ktd','kprev','knext'])$(i).addEventListener('click',ktop);
 // ---- ポイント(points.v1 に保存)。par はつながり先。残高が空のものは、つながり先と共通 ----
 const PT='points.v1',PDF=[['rakuten','楽天ポイント','#c4001a','','https://point.rakuten.co.jp/'],['paypay','PayPayポイント','#ff6b6b'],['v','Vポイント','#1f5fbf'],['ponta','Pontaポイント','#f08300','','https://www.ponta.jp/'],['recruit','リクルートID','','ponta','https://point.recruit.co.jp/'],['hpg','ホットペッパーグルメ','','recruit'],['hpb','ホットペッパービューティー','','recruit'],['jalan','じゃらん','','recruit'],['mile','マイル','#3f4fa3']]
