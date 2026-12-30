@@ -163,6 +163,9 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
 /* カレンダーを横になぞると月が変わる */
+/* サブスクとポイントは、見出しと編集ボタンの段までを固定する */
+#has:not([hidden]),#ps{display:contents}:is(#has,#ps)>.hd{margin-inline:-16px;padding:8px 16px 6px;background:var(--bg)}body:not([data-tab=k]) main{padding-top:0}
+@media(min-height:480px){html:has(body:not([data-tab=k])){overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + 62px) 0 130px}body:not([data-tab=k]) header{position:sticky;top:0;z-index:2}:is(#has,#ps)>.hd{position:sticky;top:var(--hh,0px);z-index:1}}
 #kfix{overflow-x:clip}#kview{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 #kview.go{transition:transform .18s ease-out}
 #kr{display:block;margin-top:2px}#klist h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
