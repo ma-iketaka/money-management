@@ -857,15 +857,17 @@ $('qf').onsubmit=e=>{e.preventDefault();const i=$('qto').value,b=$('qba').value.
     if(qtwo()||h){const v=h?+h:Q.c.find(y=>y.k==='lim').v,le=!h&&Q.le?Q.exp:'',t=qlim(l,x),u=iso(today());ex='、期間限定を'+pnum(v)+'P';n=t.id?n.map(y=>y.id===t.id?{...y,bal:v,exp:v?le||y.exp:'',upd:u}:y):n.concat({id:id(),name:t.name,bal:v,exp:v?le:'',rate:x.rate,par:t.par,url:'',col:'',upd:u})}
     pwrite(n);qclose();toast(x.name+'を'+pnum(b-(h||0))+'P'+ex+'にしました',{pall:o||l})}catch{qfail('この端末に保存できませんでした。もう一度押してください。')}};
 // 下から出るポップアップは、下へなぞっても閉じる。中を下へ動かしてあるときは、一番上まで戻してから。上の段(見出し)はいつでもつかめる
-const pull=(d,dirty,shut)=>{const s=d.querySelector('.sheet'),calm=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,t0=0,dy=0,st='no',tm=0;
+const pull=(d,dirty,shut)=>{const s=d.querySelector('.sheet'),calm=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,dy=0,st='no',tm=0,log=[];
   const put=(y,anim)=>{s.style.transition=anim&&!calm.matches?'translate .18s ease-out':'none';s.style.translate=y?'0 '+y+'px':''},reset=()=>{clearTimeout(tm);tm=0;st='no';s.style.transition=s.style.translate=''};
   d.addEventListener('close',reset);
   s.addEventListener('touchstart',e=>{if(tm)return;if(e.touches.length>1){if(st==='on')put(0,true);st='no';return}
-    const a=e.target.closest('textarea');st=(e.target.closest('.eh')||s.scrollTop<=0)&&!(a&&a.scrollHeight>a.clientHeight+1)?'':'no';x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=e.timeStamp;dy=0},{passive:true});
+    const a=e.target.closest('textarea');st=(e.target.closest('.eh')||s.scrollTop<=0)&&!(a&&a.scrollHeight>a.clientHeight+1)?'':'no';x0=e.touches[0].clientX;y0=e.touches[0].clientY;dy=0;log=[]},{passive:true});
   s.addEventListener('touchmove',e=>{if(st==='no')return;const x=e.touches[0].clientX-x0;dy=e.touches[0].clientY-y0;
     if(!st){if(Math.max(Math.abs(x),Math.abs(dy))<4)return;st=dy>Math.abs(x)*1.2&&e.cancelable?'on':'no';if(st==='no')return}
-    e.preventDefault();put(Math.max(0,dy))},{passive:false});
-  const end=e=>{if(st!=='on')return;st='no';const go=e.type==='touchend'&&(dy>Math.min(120,s.offsetHeight*.35)||dy>40&&dy/(e.timeStamp-t0)>.5);
+    e.preventDefault();log=[...log.filter(q=>e.timeStamp-q[0]<100),[e.timeStamp,dy]];put(Math.max(0,dy))},{passive:false});
+  const end=e=>{if(st!=='on')return;st='no';
+    // 離す直前の速さで決める。速いときはポップアップの高さの2割、遅いときは4割下げたら閉じる
+    const q=log.find(q=>e.timeStamp-q[0]<100),fast=!!q&&(dy-q[1])/Math.max(1,e.timeStamp-q[0])>.5,go=e.type==='touchend'&&dy>=s.offsetHeight*(fast?.2:.4);
     if(!go||dirty()){put(0,true);if(go)shut();return}
     if(calm.matches)return shut();put(s.offsetHeight,true);tm=setTimeout(shut,170)};
   s.addEventListener('touchend',end);s.addEventListener('touchcancel',end)};
