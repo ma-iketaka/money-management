@@ -33,7 +33,7 @@ small{font-size:13px;color:var(--sub)}
 .soon b,.soon small{color:var(--claret)}
 .n{overflow-wrap:anywhere;font-weight:500;line-height:1.35}.n small{display:block;font-weight:400}
 .p{text-align:end;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.p small{display:block;font-weight:400}
-.btn{min-height:48px;padding:10px 20px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-weight:500;cursor:pointer}
+.btn{min-height:48px;padding:10px 20px;border:1px solid var(--ink);border-radius:6px;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
 .main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:800}
 .btn:disabled{opacity:.55}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
@@ -52,7 +52,7 @@ textarea{height:84px!important;padding-block:10px!important;resize:vertical}labe
 #go{display:inline-block;padding:12px 0;color:var(--claret);font-weight:500}
 fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg label{position:relative;margin:0;height:48px;display:grid;place-items:center;border:0;border-radius:10px;cursor:pointer;background:var(--field)}
+.seg label{position:relative;margin:0;height:48px;display:grid;place-items:center;border:1px solid var(--sub);border-radius:6px;cursor:pointer;background:var(--field)}
 .seg input{position:absolute;inset:0;opacity:0;margin:0}
 .seg label:has(:checked){background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
 .seg label:has(:focus-visible){outline:3px solid var(--claret);outline-offset:2px}
@@ -84,7 +84,7 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 
 #sug{display:flex;align-items:center;gap:6px;height:44px;margin-top:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 #sug::-webkit-scrollbar{display:none}
-#sug button{flex:none;height:38px;padding:0 12px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:14px;cursor:pointer}
+#sug button{flex:none;height:38px;padding:0 12px;border:1px solid var(--sub);border-radius:19px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 #sug :focus-visible{outline-offset:-3px}
 .tr{color:var(--claret);font-weight:700}.n .tr{display:inline-block}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h2{margin:0}
@@ -125,7 +125,7 @@ body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}bo
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* 家計簿の合計。5つを同じ大きさで並べ、プラスは水色、マイナスはピンク。一番長い金額(--n)に合わせて字の大きさを決める */
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}.sum small{display:block;color:#fff;font-size:11px;line-height:13px}
-.sum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
+.sum b{display:block;font-size:min(13px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:6px 0}
@@ -166,6 +166,13 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #rlist .row{min-height:42px;padding:5px 12px}#rlist li:last-child .row{border-bottom:0}#rdlg #rlist :is(.n,.p){font-size:12px!important}#rlist :focus-visible{outline-offset:-3px;border-radius:8px}#rlist p{margin:0;padding:12px;font-size:12px;line-height:1.5}
 /* ポップアップの右下に浮かぶ＋。一番下まで動かすと一覧の下に来るので、最後の行は隠れない */
 .sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;z-index:1;display:flex;justify-content:flex-end;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
+/* ボタンは枠線を付けず、薄い色の面だけにする */
+:root{--soft:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn:not(.main):not(.fab){border:0;border-radius:10px;background:var(--soft)}.btn.main:not(.fab){border:0;border-radius:10px}
+.btn.sm{font-size:13px;min-height:36px}.kh .btn.sm:is(#kprev,#knext),.eh .btn.btn:not(.main),.ed .btn.btn:is(.dl,.lk){background:none}
+.seg{gap:0!important;border-radius:10px;background:var(--soft);overflow:hidden}.seg.seg label{border:0!important;border-radius:10px!important;background:none}.seg.seg label:has(:checked){background:var(--teal)}.seg label:has(:focus-visible){outline-offset:-3px!important}
+.ed .fr .seg.seg{margin:5px 0 5px 10px;padding:0!important}#sug button{border:0!important;background:var(--soft)!important}
+.kh select,.hd h2{font-size:13px!important}#ksd{border:0!important;border-radius:10px!important;background:var(--soft)!important;font-size:13px!important;height:36px!important}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
 .ed .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px}.eh h2{margin:0;font-size:14px}.eh .btn{white-space:nowrap;min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .btn:not(.main){border:0;padding-inline:0 14px}.eh .main{justify-self:end}.eh .err{margin:6px 0 0;font-size:12px}
@@ -230,9 +237,6 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 #csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
 #ccol{padding:4px!important}
-/* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
-.sm{min-height:36px;font-size:13px}.seg.seg label:first-child:not(:last-child){border-start-start-radius:10px;border-end-start-radius:10px}.seg.seg label:last-child:not(:first-child){border-start-end-radius:10px;border-end-end-radius:10px}
-.card :is(.seg label:not(:has(:checked)),#sug button,#qch .btn:not([aria-pressed=true])){background:var(--bg)}:is(.eh .btn:not(.main),.ed .dl,.ed .lk,#toast .btn){background:none}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><div class="sum sx" id="ssum"><p><small>1か月</small><b id="month">–</b></p><p><small>1年</small><b id="year">–</b></p><p><small>登録</small><b id="count">–</b></p></div><div class="sum px" id="psum"><p><small>合計(円換算)</small><b id="pt1">–</b></p><p><small>30日以内の期限</small><b id="pt2">–</b></p><p><small>登録</small><b id="pt3">–</b></p></div><div class="sum kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p><p><small>繰越</small><b id="kcf">–</b></p><p><small>残高</small><b id="kbal">–</b></p></div></header>
 <main>
@@ -265,7 +269,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <div class="fr"><label for="kme">内容</label><input id="kme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off" placeholder="任意"></div>
 </div>
 <p class="note" id="kau" hidden>毎月の自動記録で入った分です。ここで直すと、この1回だけ変わります。</p>
-<button type="button" class="btn lk" id="krep" hidden></button>
+<button type="button" class="btn lk" id="krep" hidden></button><button type="button" class="btn lk" id="kym0" hidden></button>
 <button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button>
 </form></div></dialog>
 <dialog id="rdlg" class="ed" aria-labelledby="rt"><div class="sheet"><div class="eh"><div><button class="btn" id="rcl">閉じる</button><h2 id="rt" tabindex="-1">毎月の自動記録</h2></div></div>
@@ -636,7 +640,7 @@ $('kvM').onchange=$('kvY').onchange=$('kvL').onchange=$('kvC').onchange=()=>kdra
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
 const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:iso(today());$('kme').value=x?x.memo:'';
-  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').firstElementChild.scrollTop=0};
+  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;const q=x&&kcut(x.memo);$('kym0').hidden=!q;if(q)$('kym0').textContent='内容の「年月」をまとめて消す('+ksame(K,q).length+'件)';$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').firstElementChild.scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
 $('klist').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c){const k=b.dataset.c,t=b.getBoundingClientRect().top;kcop=kcop===k?'':k;kps=kcop?k.slice(2)||'-':'';if(kcop)$('kp'+k[0]).checked=true;kdraw(); // 上の明細が閉じても、押した行の位置が動かないようにする
@@ -672,6 +676,12 @@ const from=x=>{const l=x.memo?like(x.memo,x.type).concat(x.rg?[x]:[]):[x],n={};f
   const e=l.map(y=>y.date).sort().pop(),nm=iso(mv(parse(e),+e.slice(8)<dd-15?-15:+e.slice(8)>dd+15?15:0)).slice(0,7);return{type:x.type,memo:x.memo,amount:x.amount,cat:x.cat,day:dd,hol,from:kmv(nm,1),end:''}};
 $('kreg').onclick=()=>{rdraw();$('toast').hidden=true;$('rdlg').showModal();$('rt').focus();$('rdlg').firstElementChild.scrollTop=0};$('rcl').onclick=()=>$('rdlg').close();$('radd').onclick=()=>fopen();
 $('rlist').onclick=e=>{const b=e.target.closest('button'),r=b&&K.reg.find(x=>x.id===b.dataset.id);if(r)fopen(r)};
+// 内容の終わりの「25年9月」「2025年9月分」などを取った名前。付いていなければ空
+const kcut=m=>{const b=(m||'').replace(/[\s\u3000]*[0-9０-９]{2,4}年[\s\u3000]*[0-9０-９]{1,2}月分?[\s\u3000]*$/,'');return b!==(m||'')?b.trim():''};
+const ksame=(k,b)=>k.items.filter(y=>kcut(y.memo)===b);
+// 同じ名前の記録から、終わりの年月だけをまとめて取る。金額・日付・カテゴリは変えない
+$('kym0').onclick=()=>{const x=K.items.find(y=>y.id===kedit),b=x&&kcut(x.memo);if(!b)return;const n=ksame(K,b).length;
+  ask('年月をまとめて消しますか?','「'+x.memo+'」などの'+n+'件を、すべて「'+b+'」に変えます。\n金額・日付・カテゴリは変わりません。',n+'件を変える',()=>{try{const k=know(),f=y=>kcut(y.memo)===b?{...y,memo:b}:y,c=ksame(k,b).length;kwrite({...k,items:k.items.map(f),reg:k.reg.map(f)});$('kdlg').close();toast(c+'件の内容を変えました',{kall:k})}catch{kfail('変えられませんでした。もう一度押してください。')}})};
 $('krep').onclick=()=>{const x=K.items.find(y=>y.id===kedit);if(!x)return;$('kdlg').close();const r=K.reg.find(r=>r.id===x.rg);fid=null;r?fopen(r):fopen(null,from(x))};
 $('fcancel').onclick=()=>$('fdlg').close();
 const ffail=(t,e)=>{$('ferr').textContent=t;$('ferr').hidden=false;e&&e.focus();$('ferr').scrollIntoView({block:'nearest'})};
