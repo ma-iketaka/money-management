@@ -125,7 +125,7 @@ body[data-tab=k]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}bo
 body[data-tab=k]:has(#kadd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}body[data-tab=k]:has(#kadd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 /* 家計簿の合計。5つを同じ大きさで並べ、プラスは水色、マイナスはピンク。一番長い金額(--n)に合わせて字の大きさを決める */
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;margin-top:2px}.sum small{display:block;color:#fff;font-size:11px;line-height:13px}
-.sum b{display:block;font-size:min(14px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
+.sum b{display:block;font-size:min(13px,calc((min(100vw,712px) - 48px)/3/(var(--n,9)*.67)));line-height:18px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.sum .pl{color:#9be7ff}.sum .mi{color:#ffc4d6}
 .kh{display:flex;align-items:center;gap:4px}.kh .sm{padding-inline:10px}.kh #kreg{margin-inline-start:auto}
 .kh select{width:auto;height:40px;padding:0 6px;border:0;background:none;font-size:17px;font-weight:700;text-align:center}
 .kb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:6px 0}
@@ -166,6 +166,13 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 #rlist .row{min-height:42px;padding:5px 12px}#rlist li:last-child .row{border-bottom:0}#rdlg #rlist :is(.n,.p){font-size:12px!important}#rlist :focus-visible{outline-offset:-3px;border-radius:8px}#rlist p{margin:0;padding:12px;font-size:12px;line-height:1.5}
 /* ポップアップの右下に浮かぶ＋。一番下まで動かすと一覧の下に来るので、最後の行は隠れない */
 .sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;z-index:1;display:flex;justify-content:flex-end;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
+/* ボタンは枠線を付けず、薄い色の面だけにする */
+:root{--soft:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn:not(.main):not(.fab){border:0;border-radius:10px;background:var(--soft)}.btn.main:not(.fab){border:0;border-radius:10px}
+.btn.sm{font-size:13px;min-height:36px}.kh .btn.sm:is(#kprev,#knext),.eh .btn.btn:not(.main),.ed .btn.btn:is(.dl,.lk){background:none}
+.seg{gap:0!important;border-radius:10px;background:var(--soft);overflow:hidden}.seg.seg label{border:0!important;border-radius:10px!important;background:none}.seg.seg label:has(:checked){background:var(--teal)}.seg label:has(:focus-visible){outline-offset:-3px!important}
+.ed .fr .seg.seg{margin:5px 0 5px 10px;padding:0!important}#sug button{border:0!important;background:var(--soft)!important}
+.kh select,.hd h2{font-size:13px!important}#ksd{border:0!important;border-radius:10px!important;background:var(--soft)!important;font-size:13px!important;height:36px!important}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
 .ed .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px}.eh h2{margin:0;font-size:14px}.eh .btn{white-space:nowrap;min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .btn:not(.main){border:0;padding-inline:0 14px}.eh .main{justify-self:end}.eh .err{margin:6px 0 0;font-size:12px}
