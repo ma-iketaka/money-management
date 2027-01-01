@@ -165,6 +165,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:3px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
 /* 一覧のポップアップの下の段。閉じると＋を、一覧が長くても下に残す */
 .sheet:has(>.ft){padding-bottom:0}.ft{position:sticky;bottom:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}.ft>.btn:first-child{flex:1;min-height:44px;padding-block:6px}.ft .fab{position:relative;inset:auto;flex:none}
+/* ポップアップの右下に浮かぶ＋。一番下まで動かすと一覧の下に来るので、最後の行は隠れない */
+.sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;z-index:1;display:flex;justify-content:flex-end;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
 .ed .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px}.eh h2{margin:0;font-size:14px}.eh .btn{white-space:nowrap;min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .btn:not(.main){border:0;padding-inline:0 14px}.eh .main{justify-self:end}.eh .err{margin:6px 0 0;font-size:12px}
@@ -220,11 +222,11 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 /* 設定とバックアップは編集モードのときだけ出す。記録がまだないときと、データを読めないときは、いつも出す */
 body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[data-tab=p] #bk{display:none}
 .kset{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.kset #kst{margin:0}
-#glist{list-style:none;margin:8px 0 0;padding:0}
-#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:stretch;border-bottom:1px solid var(--line)}
-#glist button{min-height:46px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
-#glist button:disabled{opacity:.25}
-#glist .g{display:flex;align-items:center;gap:10px;padding:4px 0;text-align:start;overflow-wrap:anywhere;line-height:1.25}#glist .g small{display:block}
+#glist{list-style:none;margin:0;padding:0}
+#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:stretch}#glist li+li{border-top:1px solid var(--line)}
+#glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}
+#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
+#glist .g{display:flex;align-items:center;gap:10px;padding:4px 0 4px 12px;text-align:start;overflow-wrap:anywhere;line-height:1.25}#glist .g>span:last-child{flex:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}#glist .g small{flex:none;font-size:11px}#glist .sw{width:16px;height:16px;border-radius:4px}
 .sw{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid #8886;background:var(--k)}
 #csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 #csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
@@ -299,9 +301,9 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <button class="btn main wide" id="yok"></button><button class="btn" id="yno">キャンセル</button></div></dialog>
 <dialog id="bdlg" aria-labelledby="bt" aria-describedby="bb"><div class="sheet"><h2 id="bt" tabindex="-1">バックアップをとりませんか?</h2><p id="bb"></p><p><small>データはこのiPhoneの中だけにあります。故障やアイコンの削除に備えて、ファイルに残しておくと安心です。</small></p>
 <button class="btn main wide" id="bgo">書き出す</button><button class="btn wide" id="blater">あとで</button></div></dialog>
-<dialog id="gdlg" aria-labelledby="gt"><div class="sheet"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
-<div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
-<ul id="glist"></ul><div class="ft"><button class="btn" id="gcl">閉じる</button><button class="btn main fab" id="gadd" aria-label="カテゴリを追加"></button></div></div></dialog>
+<dialog id="gdlg" class="ed" aria-labelledby="gt"><div class="sheet"><div class="eh"><div><button class="btn" id="gcl">閉じる</button><h2 id="gt" tabindex="-1">カテゴリを編集</h2></div></div>
+<div class="card" id="gseg"><fieldset class="fr"><legend>種類</legend><div class="seg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div></fieldset></div>
+<div class="card"><ul id="glist"></ul></div><p class="note">押すと、名前や色を変えられます。↑↓で並び順を変えられます。</p><div class="fl"><button class="btn main fab" id="gadd" aria-label="カテゴリを追加"></button></div></div></dialog>
 <dialog id="cedlg" class="ed" aria-labelledby="cet"><div class="sheet"><form id="cef" novalidate><div class="eh"><div><button type="button" class="btn" id="cecl">キャンセル</button><h2 id="cet" tabindex="-1">カテゴリを追加</h2><button class="btn main">保存</button></div><p id="cerr" class="err" role="alert" hidden></p></div>
 <div class="card">
 <div class="fr"><label for="cnm">名前</label><input id="cnm" name="note" lang="ja" inputmode="text" maxlength="30" autocomplete="off"></div>
