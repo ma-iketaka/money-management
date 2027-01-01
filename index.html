@@ -752,7 +752,7 @@ const cdel=(c,to,n)=>{try{const u=G.del(c,to||c);$('cedlg').close();$('gdlg').cl
   const o=new ResizeObserver(m);for(const e of [h,f])o.observe(e,{box:'border-box'});for(const e of ['resize','pageshow','scroll'])addEventListener(e,m,{passive:true});m()}
 const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC','kvM','kvY'])$(i).addEventListener('change',ktop);for(const i of ['ktd','kprev','knext'])$(i).addEventListener('click',ktop);
 // ---- ポイント(points.v1 に保存)。par はつながり先。残高が空のものは、つながり先と共通 ----
-const PT='points.v1',PDF=[['rakuten','楽天ポイント','#c4001a','','https://point.rakuten.co.jp/'],['paypay','PayPayポイント','#ff6b6b'],['v','Vポイント','#1f5fbf'],['ponta','Pontaポイント','#f08300','','https://www.ponta.jp/'],['recruit','リクルートID','','ponta','https://point.recruit.co.jp/'],['hpg','ホットペッパーグルメ','','recruit'],['hpb','ホットペッパービューティー','','recruit'],['jalan','じゃらん','','recruit'],['mile','マイル','#3f4fa3']]
+const PT='points.v1',PDF=[['rakuten','楽天ポイント','#c4001a','','https://point.rakuten.co.jp/'],['rakuten-lim','楽天 期間限定ポイント','','rakuten'],['paypay','PayPayポイント','#ff6b6b'],['v','Vポイント','#1f5fbf'],['ponta','Pontaポイント','#f08300','','https://www.ponta.jp/'],['recruit','リクルートID','','ponta','https://point.recruit.co.jp/'],['hpg','ホットペッパーグルメ','','recruit'],['hpb','ホットペッパービューティー','','recruit'],['jalan','じゃらん','','recruit'],['mile','マイル','#3f4fa3']]
   .map(([i,name,col,par,url])=>({id:'p-'+i,name,bal:null,exp:'',rate:1,par:par?'p-'+par:'',url:url||'',col:col||'',upd:''}));
 let P=PDF,pok=false,pid=null;
 const pn1=(x,m)=>Number.isFinite(x)&&x>=0&&x<=m;
@@ -773,7 +773,7 @@ function pdraw(){
   const m=new Map(P.map(x=>[x.id,x])),kids=i=>P.filter(x=>x.par===i),up=x=>{let q=m.get(x.par);while(q&&q.bal===null&&q.par)q=m.get(q.par);return q};
   const first=x=>[x.bal===null?'':x.exp,...kids(x.id).map(first)].filter(Boolean).sort()[0]||'';
   const row=x=>{const u=up(x),d=x.exp&&x.bal!==null?left(x):null,a=[d===null?'':`<span class="${d<=30?'tr':''}">${x.exp.replace(/-/g,'/')}まで${d<0?'(期限切れ)':d?'(あと'+d+'日)':'(今日まで)'}</span>`,x.bal!==null&&x.upd?+x.upd.slice(5,7)+'/'+ +x.upd.slice(8)+'に更新':'',x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">残高を見る</a>`:''].filter(Boolean).join('・');
-    return`<div class="row"><span class="n"><button data-id="${esc(x.id)}">${esc(x.name)}</button>${a?`<small>${a}</small>`:''}</span><span class="p${x.bal===null?' non':''}">${x.bal===null?(u?esc(u.name)+'と共通':'未入力'):pnum(x.bal)+'P'+(x.rate!==1?`<small>${yen(Math.floor(yn(x)+1e-6))}</small>`:'')}</span></div>`};
+    return`<div class="row"><span class="n"><button data-id="${esc(x.id)}">${esc(x.name)}</button>${a?`<small>${a}</small>`:''}</span><span class="p${x.bal===null?' non':''}">${x.bal===null?(u&&!/限定/.test(x.name)?esc(u.name)+'と共通':'未入力'):pnum(x.bal)+'P'+(x.rate!==1?`<small>${yen(Math.floor(yn(x)+1e-6))}</small>`:'')}</span></div>`};
   const tree=x=>{const k=kids(x.id);return row(x)+(k.length?`<ul aria-label="${esc(x.name)}とつながっているもの">${k.map(y=>`<li>${tree(y)}</li>`).join('')}</ul>`:'')};
   $('plist').innerHTML=P.filter(x=>!x.par).map((x,i)=>({x,i,f:first(x)||'9'})).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.i-b.i).map(({x})=>`<li style="--k:${x.col||'#7a7a7a'}">${tree(x)}</li>`).join('')||'<li style="--k:#7a7a7a"><p>まだありません。右下の＋から追加してください。</p></li>'}
 const phint=()=>{const x=P.find(y=>y.id===$('ppa').value);$('pbh').firstChild.textContent=x?'残高が「'+x.name+'」と共通なら、空のままにしてください。限定ポイントなど別にあるときだけ入れます。':''};
@@ -882,6 +882,8 @@ try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'
 addEventListener('storage',e=>{if(e.key===KEY||e.key===SK2||e.key===PK||e.key===null)load();if(e.key===KK||e.key===null)kload();if(e.key===PT||e.key===null)pload()});
 // 「競馬」を作る前に「その他」で登録した競馬のサービスを、一度だけ移す
 try{if(store&&!store.getItem('subsc.m1')){const n=read(),f=s=>s.cat==='その他'&&/keiba|pakara|競馬/i.test(s.name);if(n.some(f))write(n.map(s=>f(s)?{...s,cat:'競馬'}:s));store.setItem('subsc.m1','1')}}catch{}
+// 楽天の下に期間限定の行を1回だけ足す。自分で消した後は、もう足さない
+try{if(store&&!store.getItem('subsc.m2')){if(psaved()){const l=pnow(),i=l.findIndex(x=>x.id==='p-rakuten');if(i>=0&&!l.some(x=>x.id==='p-rakuten-lim'||x.par==='p-rakuten'&&/限定/.test(x.name)))pwrite([...l.slice(0,i+1),PDF.find(x=>x.id==='p-rakuten-lim'),...l.slice(i+1)])}store.setItem('subsc.m2','1')}}catch{}
 go((()=>{try{const t=store?.getItem('subsc.tab');return t==='k'||t==='p'?t:'s'}catch{return's'}})());kload();pload();load();last();
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 bask();
