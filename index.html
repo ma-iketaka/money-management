@@ -33,7 +33,7 @@ small{font-size:13px;color:var(--sub)}
 .soon b,.soon small{color:var(--claret)}
 .n{overflow-wrap:anywhere;font-weight:500;line-height:1.35}.n small{display:block;font-weight:400}
 .p{text-align:end;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}.p small{display:block;font-weight:400}
-.btn{min-height:48px;padding:10px 20px;border:1px solid var(--ink);border-radius:6px;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
+.btn{min-height:48px;padding:10px 20px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-weight:500;cursor:pointer}
 .main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:800}
 .btn:disabled{opacity:.55}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
@@ -52,7 +52,7 @@ textarea{height:84px!important;padding-block:10px!important;resize:vertical}labe
 #go{display:inline-block;padding:12px 0;color:var(--claret);font-weight:500}
 fieldset{border:0;margin:16px 0 0;padding:0}legend{margin-top:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg label{position:relative;margin:0;height:48px;display:grid;place-items:center;border:1px solid var(--sub);border-radius:6px;cursor:pointer;background:var(--field)}
+.seg label{position:relative;margin:0;height:48px;display:grid;place-items:center;border:0;border-radius:10px;cursor:pointer;background:var(--field)}
 .seg input{position:absolute;inset:0;opacity:0;margin:0}
 .seg label:has(:checked){background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
 .seg label:has(:focus-visible){outline:3px solid var(--claret);outline-offset:2px}
@@ -84,7 +84,7 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 
 #sug{display:flex;align-items:center;gap:6px;height:44px;margin-top:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 #sug::-webkit-scrollbar{display:none}
-#sug button{flex:none;height:38px;padding:0 12px;border:1px solid var(--sub);border-radius:19px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+#sug button{flex:none;height:38px;padding:0 12px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:14px;cursor:pointer}
 #sug :focus-visible{outline-offset:-3px}
 .tr{color:var(--claret);font-weight:700}.n .tr{display:inline-block}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h2{margin:0}
@@ -231,6 +231,9 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 #csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 #csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}
 #ccol{padding:4px!important}
+/* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
+.sm{min-height:36px;font-size:13px}.seg.seg label:first-child:not(:last-child){border-start-start-radius:10px;border-end-start-radius:10px}.seg.seg label:last-child:not(:first-child){border-start-end-radius:10px;border-end-end-radius:10px}
+.card :is(.seg label:not(:has(:checked)),#sug button,#qch .btn:not([aria-pressed=true])){background:var(--bg)}:is(.eh .btn:not(.main),.ed .dl,.ed .lk,#toast .btn){background:none}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><div class="sum sx" id="ssum"><p><small>1か月</small><b id="month">–</b></p><p><small>1年</small><b id="year">–</b></p><p><small>登録</small><b id="count">–</b></p></div><div class="sum px" id="psum"><p><small>合計(円換算)</small><b id="pt1">–</b></p><p><small>30日以内の期限</small><b id="pt2">–</b></p><p><small>登録</small><b id="pt3">–</b></p></div><div class="sum kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p><p><small>繰越</small><b id="kcf">–</b></p><p><small>残高</small><b id="kbal">–</b></p></div></header>
 <main>
