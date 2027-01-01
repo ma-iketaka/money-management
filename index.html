@@ -161,8 +161,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
 /* 新しく登録するボタン。右下に浮かぶ＋だけの丸 */
-.fab.fab{position:fixed;right:max(16px,calc(50vw - 340px));bottom:calc(66px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:0 3px 10px #0006}
-.fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:3px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
+.fab.fab{position:fixed;right:max(16px,calc(50vw - 340px));bottom:calc(66px + env(safe-area-inset-bottom,0px));width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:0 3px 10px #0006}
+.fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:2.5px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
 /* 一覧のポップアップの下の段。閉じると＋を、一覧が長くても下に残す */
 .sheet:has(>.ft){padding-bottom:0}.ft{position:sticky;bottom:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}.ft>.btn:first-child{flex:1;min-height:44px;padding-block:6px}.ft .fab{position:relative;inset:auto;flex:none}
 /* ポップアップの右下に浮かぶ＋。一番下まで動かすと一覧の下に来るので、最後の行は隠れない */
