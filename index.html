@@ -269,7 +269,7 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 <div class="fr"><label for="kme">内容</label><input id="kme" name="note" lang="ja" inputmode="text" maxlength="100" autocomplete="off" placeholder="任意"></div>
 </div>
 <p class="note" id="kau" hidden>毎月の自動記録で入った分です。ここで直すと、この1回だけ変わります。</p>
-<button type="button" class="btn lk" id="krep" hidden></button>
+<button type="button" class="btn lk" id="krep" hidden></button><button type="button" class="btn lk" id="kym0" hidden></button>
 <button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button>
 </form></div></dialog>
 <dialog id="rdlg" class="ed" aria-labelledby="rt"><div class="sheet"><div class="eh"><div><button class="btn" id="rcl">閉じる</button><h2 id="rt" tabindex="-1">毎月の自動記録</h2></div></div>
@@ -640,7 +640,7 @@ $('kvM').onchange=$('kvY').onchange=$('kvL').onchange=$('kvC').onchange=()=>kdra
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
 const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:iso(today());$('kme').value=x?x.memo:'';
-  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').firstElementChild.scrollTop=0};
+  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;const q=x&&kcut(x.memo);$('kym0').hidden=!q;if(q)$('kym0').textContent='内容の「年月」をまとめて消す('+ksame(K,q).length+'件)';$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').firstElementChild.scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
 $('klist').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c){const k=b.dataset.c,t=b.getBoundingClientRect().top;kcop=kcop===k?'':k;kps=kcop?k.slice(2)||'-':'';if(kcop)$('kp'+k[0]).checked=true;kdraw(); // 上の明細が閉じても、押した行の位置が動かないようにする
@@ -676,6 +676,12 @@ const from=x=>{const l=x.memo?like(x.memo,x.type).concat(x.rg?[x]:[]):[x],n={};f
   const e=l.map(y=>y.date).sort().pop(),nm=iso(mv(parse(e),+e.slice(8)<dd-15?-15:+e.slice(8)>dd+15?15:0)).slice(0,7);return{type:x.type,memo:x.memo,amount:x.amount,cat:x.cat,day:dd,hol,from:kmv(nm,1),end:''}};
 $('kreg').onclick=()=>{rdraw();$('toast').hidden=true;$('rdlg').showModal();$('rt').focus();$('rdlg').firstElementChild.scrollTop=0};$('rcl').onclick=()=>$('rdlg').close();$('radd').onclick=()=>fopen();
 $('rlist').onclick=e=>{const b=e.target.closest('button'),r=b&&K.reg.find(x=>x.id===b.dataset.id);if(r)fopen(r)};
+// 内容の終わりの「25年9月」「2025年9月分」などを取った名前。付いていなければ空
+const kcut=m=>{const b=(m||'').replace(/[\s\u3000]*[0-9０-９]{2,4}年[\s\u3000]*[0-9０-９]{1,2}月分?[\s\u3000]*$/,'');return b!==(m||'')?b.trim():''};
+const ksame=(k,b)=>k.items.filter(y=>kcut(y.memo)===b);
+// 同じ名前の記録から、終わりの年月だけをまとめて取る。金額・日付・カテゴリは変えない
+$('kym0').onclick=()=>{const x=K.items.find(y=>y.id===kedit),b=x&&kcut(x.memo);if(!b)return;const n=ksame(K,b).length;
+  ask('年月をまとめて消しますか?','「'+x.memo+'」などの'+n+'件を、すべて「'+b+'」に変えます。\n金額・日付・カテゴリは変わりません。',n+'件を変える',()=>{try{const k=know(),f=y=>kcut(y.memo)===b?{...y,memo:b}:y,c=ksame(k,b).length;kwrite({...k,items:k.items.map(f),reg:k.reg.map(f)});$('kdlg').close();toast(c+'件の内容を変えました',{kall:k})}catch{kfail('変えられませんでした。もう一度押してください。')}})};
 $('krep').onclick=()=>{const x=K.items.find(y=>y.id===kedit);if(!x)return;$('kdlg').close();const r=K.reg.find(r=>r.id===x.rg);fid=null;r?fopen(r):fopen(null,from(x))};
 $('fcancel').onclick=()=>$('fdlg').close();
 const ffail=(t,e)=>{$('ferr').textContent=t;$('ferr').hidden=false;e&&e.focus();$('ferr').scrollIntoView({block:'nearest'})};
