@@ -163,6 +163,8 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 /* 新しく登録するボタン。右下に浮かぶ＋だけの丸 */
 .fab.fab{position:fixed;right:max(16px,calc(50vw - 340px));bottom:calc(66px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:0 3px 10px #0006}
 .fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:3px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
+/* 一覧のポップアップの下の段。閉じると＋を、一覧が長くても下に残す */
+.sheet:has(>.ft){padding-bottom:0}.ft{position:sticky;bottom:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg)}.ft>.btn:first-child{flex:1;min-height:44px;padding-block:6px}.ft .fab{position:relative;inset:auto;flex:none}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
 .ed .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px}.eh h2{margin:0;font-size:14px}.eh .btn{white-space:nowrap;min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .btn:not(.main){border:0;padding-inline:0 14px}.eh .main{justify-self:end}.eh .err{margin:6px 0 0;font-size:12px}
@@ -263,7 +265,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <button type="button" class="btn dl" id="kdel" hidden>この記録を削除</button>
 </form></div></dialog>
 <dialog id="rdlg" aria-labelledby="rt"><div class="sheet"><h2 id="rt" tabindex="-1">毎月の自動記録</h2><p><small>決まった支払いや収入を、毎月自動で家計簿に入れます。1年先までの分が「予定」として入ります。終わる日を過ぎたものは、このリストから自動で消えます(記録は残ります)。</small></p>
-<ul id="rlist"></ul><button class="btn main wide" id="radd">新しく追加</button><button class="btn wide" id="rcl">閉じる</button></div></dialog>
+<ul id="rlist"></ul><div class="ft"><button class="btn" id="rcl">閉じる</button><button class="btn main fab" id="radd" aria-label="毎月の自動記録を追加"></button></div></div></dialog>
 <dialog id="pdlg" class="ed" aria-labelledby="pt"><div class="sheet"><form id="pf" novalidate><div class="eh"><div><button type="button" class="btn" id="pcancel">キャンセル</button><h2 id="pt" tabindex="-1">ポイントを追加</h2><button class="btn main">保存</button></div><p id="perr" class="err" role="alert" hidden></p></div>
 <div class="card">
 <div class="fr"><label for="pnm">名前</label><input id="pnm" lang="ja" maxlength="40" autocomplete="off"></div>
@@ -299,7 +301,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <button class="btn main wide" id="bgo">書き出す</button><button class="btn wide" id="blater">あとで</button></div></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><div class="sheet"><h2 id="gt" tabindex="-1">カテゴリを編集</h2>
 <div class="seg" id="gseg"><label><input type="radio" name="gty" id="g0" checked>支出</label><label><input type="radio" name="gty" id="g1">収入</label></div>
-<ul id="glist"></ul><button class="btn main wide" id="gadd">新しく追加</button><button class="btn wide" id="gcl">閉じる</button></div></dialog>
+<ul id="glist"></ul><div class="ft"><button class="btn" id="gcl">閉じる</button><button class="btn main fab" id="gadd" aria-label="カテゴリを追加"></button></div></div></dialog>
 <dialog id="cedlg" class="ed" aria-labelledby="cet"><div class="sheet"><form id="cef" novalidate><div class="eh"><div><button type="button" class="btn" id="cecl">キャンセル</button><h2 id="cet" tabindex="-1">カテゴリを追加</h2><button class="btn main">保存</button></div><p id="cerr" class="err" role="alert" hidden></p></div>
 <div class="card">
 <div class="fr"><label for="cnm">名前</label><input id="cnm" name="note" lang="ja" inputmode="text" maxlength="30" autocomplete="off"></div>
