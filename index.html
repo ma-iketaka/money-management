@@ -36,7 +36,6 @@ small{font-size:13px;color:var(--sub)}
 .btn{min-height:48px;padding:10px 20px;border:1px solid var(--ink);border-radius:6px;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
 .main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:800}
 .btn:disabled{opacity:.55}
-#add{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;translate:-50%;width:min(calc(100% - 32px),440px);min-height:56px;font-size:17px}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
 #msg{margin:0 0 16px;padding:10px 14px;background:var(--field);border-radius:6px}
 #inst{margin-bottom:22px;padding:16px;background:var(--field);border-radius:6px}#inst ol{margin:0;padding-inline-start:1.4em}#inst p{margin:8px 0 0}
@@ -77,7 +76,6 @@ h2{font-size:16px;margin-bottom:2px}
 #bk .hd{margin-bottom:4px}#bk .hd .btn{padding-inline:10px}
 #inst{padding:10px 12px;margin-bottom:12px;font-size:15px}#empty{padding:8px 0}#empty strong{font-size:19px}#empty p{margin:4px 0}
 #msg{margin-bottom:8px;padding:6px 12px}
-#add{min-height:48px;padding-block:6px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 #toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .sheet{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
 label,legend{margin:8px 0 2px;font-size:14px}fieldset{margin-top:8px}legend{margin-top:0}
@@ -120,7 +118,6 @@ body:not([data-tab=k]) .kx,body:not([data-tab=s]) .sx,body:not([data-tab=p]) .px
 #tabs button{height:52px;border:0;border-top:3px solid transparent;background:none;color:var(--sub);font:inherit;font-size:15px;cursor:pointer}
 #tabs [aria-current]{border-top-color:var(--claret);color:var(--ink);font-weight:700}
 #tabs :focus-visible{outline-offset:-4px}
-#add,#kadd,#padd{position:fixed;bottom:calc(62px + env(safe-area-inset-bottom,0px));left:50%;translate:-50%;width:min(calc(100% - 32px),440px);min-height:48px;padding-block:6px;font-size:17px}
 body{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 body[data-tab=s]:has(#add[hidden]),body[data-tab=p]:has(#padd[hidden]){padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 body[data-tab=s]:has(#add[hidden]) #toast,body[data-tab=p]:has(#padd[hidden]) #toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
@@ -163,6 +160,9 @@ body[data-tab=k] header{position:sticky;top:0;z-index:1}
 .kh #kprev,.kh #knext{width:34px;padding:0}
 @media(max-width:400px){.kh .sm{padding-inline:7px}.kh select{padding:0 2px}}
 @media(max-width:360px){.kh{gap:3px}.kh .sm{padding-inline:4px;font-size:13px}.kh select{font-size:15px;padding:0}.kh #kprev,.kh #knext{width:25px}}
+/* 新しく登録するボタン。右下に浮かぶ＋だけの丸 */
+.fab.fab{position:fixed;right:max(16px,calc(50vw - 340px));bottom:calc(66px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:0 3px 10px #0006}
+.fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:3px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
 .ed .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px}.eh h2{margin:0;font-size:14px}.eh .btn{white-space:nowrap;min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .btn:not(.main){border:0;padding-inline:0 14px}.eh .main{justify-self:end}.eh .err{margin:6px 0 0;font-size:12px}
@@ -233,7 +233,7 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section class="sx" id="has" hidden><div class="hd"><h2 id="lh">更新日が近い順</h2><button class="btn sm" id="mode" aria-pressed="false">編集</button><button class="btn sm" id="cal">カレンダー</button></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p><div class="sset"><button class="btn sm" id="scat">カテゴリを編集</button><button class="btn sm" id="spay">カテゴリ2を編集</button></div></section>
-<section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>下のボタンから、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
+<section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>右下の＋から、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="ktd" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button><button class="btn sm" id="kmode" aria-pressed="false">編集</button></div>
 <div id="kview"><div id="kcal" role="group" aria-label="日ごとの収入と支出"></div>
 <div id="kyr" role="group" aria-label="月ごとの支出と収入" hidden></div>
@@ -244,9 +244,9 @@ body.vk[data-tab=k] :is(.kset,#bk),body.vs[data-tab=s] :is(.sset,#bk),body.vp[da
 <section class="px" id="ps"><div class="hd"><h2 id="ph">期限が近い順</h2><button class="btn sm" id="ppst">貼り付け</button><button class="btn sm" id="pmode" aria-pressed="false">編集</button></div><p id="perr0" class="err" hidden>ポイントのデータを読み込めませんでした。データはそのまま残してあります。</p><ul id="plist"></ul><p><small>残高と期限は自分で入れたものです。線でつながっているサービスは、上のポイントとつながっています。会員番号やパスワードは登録しないでください。</small></p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>サブスク・家計簿・ポイントをまとめてファイルに残せます。アイコンを消すと登録も消えます。</p><p><small id="last"></small></p></section>
 </main>
-<button class="btn main sx" id="add" disabled hidden>サブスクを登録</button>
-<button class="btn main kx" id="kadd" hidden>記録する</button>
-<button class="btn main px" id="padd" hidden>ポイントを追加</button>
+<button class="btn main fab sx" id="add" aria-label="サブスクを登録" disabled hidden></button>
+<button class="btn main fab kx" id="kadd" aria-label="記録する" hidden></button>
+<button class="btn main fab px" id="padd" aria-label="ポイントを追加" hidden></button>
 <nav id="tabs" aria-label="画面の切り替え"><button data-t="k">家計簿</button><button data-t="s">サブスク</button><button data-t="p">ポイント</button></nav>
 <dialog id="kdlg" class="ed" aria-labelledby="kt"><div class="sheet"><form id="kf" novalidate><div class="eh"><div><button type="button" class="btn" id="kcancel">キャンセル</button><h2 id="kt" tabindex="-1">記録する</h2><button class="btn main" id="ksave">保存</button></div><p id="kerr" class="err" role="alert" hidden></p></div>
 <div class="card">
@@ -763,7 +763,7 @@ function pdraw(){
   const row=x=>{const u=up(x),d=x.exp&&x.bal!==null?left(x):null,a=[d===null?'':`<span class="${d<=30?'tr':''}">${x.exp.replace(/-/g,'/')}まで${d<0?'(期限切れ)':d?'(あと'+d+'日)':'(今日まで)'}</span>`,x.bal!==null&&x.upd?+x.upd.slice(5,7)+'/'+ +x.upd.slice(8)+'に更新':'',x.url&&!pem?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">残高を見る</a>`:''].filter(Boolean).join('・');
     return`<${w} class="row" data-id="${esc(x.id)}"><span class="n">${esc(x.name)}${a?`<small>${a}</small>`:''}</span><span class="p${x.bal===null?' non':''}">${x.bal===null?(u?esc(u.name)+'と共通':'未入力'):pnum(x.bal)+'P'+(x.rate!==1?`<small>${yen(Math.floor(yn(x)+1e-6))}</small>`:'')}</span></${w}>`};
   const tree=x=>{const k=kids(x.id);return row(x)+(k.length?`<ul aria-label="${esc(x.name)}とつながっているもの">${k.map(y=>`<li>${tree(y)}</li>`).join('')}</ul>`:'')};
-  $('plist').innerHTML=P.filter(x=>!x.par).map((x,i)=>({x,i,f:first(x)||'9'})).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.i-b.i).map(({x})=>`<li style="--k:${x.col||'#7a7a7a'}">${tree(x)}</li>`).join('')||'<li style="--k:#7a7a7a"><p>まだありません。「編集」を押して追加してください。</p></li>'}
+  $('plist').innerHTML=P.filter(x=>!x.par).map((x,i)=>({x,i,f:first(x)||'9'})).sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.i-b.i).map(({x})=>`<li style="--k:${x.col||'#7a7a7a'}">${tree(x)}</li>`).join('')||'<li style="--k:#7a7a7a"><p>まだありません。「編集」を押して、右下の＋から追加してください。</p></li>'}
 const phint=()=>{const x=P.find(y=>y.id===$('ppa').value);$('pbh').firstChild.textContent=x?'残高が「'+x.name+'」と共通なら、空のままにしてください。限定ポイントなど別にあるときだけ入れます。':''};
 const popen=x=>{pid=x?x.id:null;const no=new Set(x?[x.id]:[]);for(let n=-1;n!==no.size;){n=no.size;for(const y of P)if(no.has(y.par))no.add(y.id)}
   $('ppa').innerHTML='<option value="">なし</option>'+P.filter(y=>!no.has(y.id)).map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('');
