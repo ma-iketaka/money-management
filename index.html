@@ -248,6 +248,9 @@ html{overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px
 #funG .pa b{position:absolute;inset-inline:0;bottom:calc(100% - var(--t) + 1px);text-align:center;font-size:min(11px,calc((min(100vw,712px) - 20px)/max(var(--c),5)/(var(--n)*.71)));line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums}#funG .pa b.mi{bottom:auto;top:calc(var(--t) + var(--h) + 1px)}
 #funG .nm{align-self:start;padding:0 2px;font-size:10px;line-height:12px;max-height:24px;overflow:hidden;overflow-wrap:anywhere;word-break:break-all}
 @media(max-width:360px){#tabs button{font-size:13px}}#tabs button{padding:0;white-space:nowrap}#bk .fr>div{display:flex;gap:8px;padding:5px 8px;justify-content:flex-end}
+/* iPhoneのホーム画面アプリは、ページが画面より短いと下に固定した物がずれることがあるので、いつも画面より少し長くしておく */
+body{box-sizing:border-box;min-height:calc(100vh + env(safe-area-inset-top,0px) + 1px);min-height:calc(100lvh + env(safe-area-inset-top,0px) + 1px);overflow-x:clip;touch-action:pan-y pinch-zoom}
+main.go{transition:transform .18s ease-out}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><button id="oset" aria-haspopup="dialog">設定</button><div class="sum sx" id="ssum"><p><small>1か月</small><b id="month">–</b></p><p><small>1年</small><b id="year">–</b></p><p><small>登録</small><b id="count">–</b></p></div><div class="sum px" id="psum"><p><small>合計(円換算)</small><b id="pt1">–</b></p><p><small>30日以内の期限</small><b id="pt2">–</b></p><p><small>登録</small><b id="pt3">–</b></p></div><div class="sum kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p></div><div class="sum fx" id="funSum"><p><small>投資</small><b id="funIn">–</b></p><p><small>回収</small><b id="funOut">–</b></p><p><small>収支</small><b id="funDiff">–</b></p></div></header>
 <main>
@@ -738,17 +741,18 @@ $('ff').onsubmit=e=>{e.preventDefault();const memo=$('fme').value.trim(),p=$('fa
 $('fdel').onclick=()=>{const x=K.reg.find(y=>y.id===fid);if(!x)return $('fdlg').close();ask('この自動記録をやめますか?',x.memo+'\n毎月 '+yen(x.amount)+'\n\nこれからの予定'+(K.items.length-fcut(K,fid).length)+'件も消えます。過ぎた記録は残ります。','やめて予定を消す',fdel)};
 const fdel=()=>{try{const k=know(),n=fcut(k,fid);kwrite({...k,reg:k.reg.filter(x=>x.id!==fid),items:n});$('fdlg').close();$('rdlg').close();toast('自動記録をやめ、予定'+(k.items.length-n.length)+'件を消しました',{kall:k})}catch{ffail('保存できませんでした。もう一度押してください。')}};
 // ---- カレンダーを左になぞると次の月、右になぞると前の月 ----
-const swipe=(c,step)=>{const slow=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,t0=0,dir='',dx=0,end=0;
+// c を動かす。なぞる場所 on と、受け付けない所 skip は別に決められる。step が false を返したら、動かさずに戻す
+const swipe=(c,step,on=c,skip=()=>false)=>{const slow=matchMedia('(prefers-reduced-motion:reduce)');let x0=0,y0=0,t0=0,dir='',dx=0,end=0;
   const put=(x,go)=>{c.classList.toggle('go',!!go&&!slow.matches);c.style.transform=x?`translateX(${x}px)`:''};
-  c.addEventListener('touchstart',e=>{if(e.touches.length>1){if(dir==='x')put(0,true);dir='no';return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=e.timeStamp;dir='';dx=0},{passive:true});
-  c.addEventListener('touchmove',e=>{if(dir==='no')return;const p=e.touches[0],y=p.clientY-y0;dx=p.clientX-x0;if(!dir&&Math.max(Math.abs(dx),Math.abs(y))>10)dir=Math.abs(dx)>Math.abs(y)*1.2?'x':'no';if(dir==='x'&&!slow.matches)put(dx)},{passive:true});
-  c.addEventListener('touchcancel',()=>{if(dir==='x')put(0,true);dir='no'});
-  c.addEventListener('touchend',e=>{if(dir!=='x')return;dir='no';end=e.timeStamp;const w=c.offsetWidth,a=Math.abs(dx);
+  on.addEventListener('touchstart',e=>{if(skip(e)){dir='no';return}if(e.touches.length>1){if(dir==='x')put(0,true);dir='no';return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=e.timeStamp;dir='';dx=0},{passive:true});
+  on.addEventListener('touchmove',e=>{if(dir==='no')return;const p=e.touches[0],y=p.clientY-y0;dx=p.clientX-x0;if(!dir&&Math.max(Math.abs(dx),Math.abs(y))>10)dir=Math.abs(dx)>Math.abs(y)*1.2?'x':'no';if(dir==='x'&&!slow.matches)put(dx)},{passive:true});
+  on.addEventListener('touchcancel',()=>{if(dir==='x')put(0,true);dir='no'});
+  on.addEventListener('touchend',e=>{if(dir!=='x')return;dir='no';end=e.timeStamp;const w=c.offsetWidth,a=Math.abs(dx);
     // 幅の4分の1を超えるか、すばやくなぞったときだけ月を変える
     if(a<w/4&&!(a>30&&a/(e.timeStamp-t0)>.2))return put(0,true);
-    const n=dx<0?1:-1;step(n);scrollTo(0,0);if(slow.matches)return put(0);put(n*w*.6);c.offsetWidth;put(0,true)});
+    const n=dx<0?1:-1;if(step(n)===false)return put(0,true);scrollTo(0,0);if(slow.matches)return put(0);put(n*w*.6);c.offsetWidth;put(0,true)});
   // なぞった指を離したときに、日付を押したことにならないようにする
-  c.addEventListener('click',e=>{if(end&&e.timeStamp-end<150&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)}
+  on.addEventListener('click',e=>{if(end&&e.timeStamp-end<150&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)}
 swipe($('kview'),n=>kstep(n));
 // ---- カテゴリの追加・編集(画面は家計簿とサブスクで共通。G が今の相手) ----
 const PAL=['#d32f2f','#ff5a36','#ff8700','#ffc400','#a7be00','#00b547','#2e7d32','#42d2c1','#09aee0','#1f5fbf','#1638a7','#7b3fb5','#f264ff','#ff54a8','#a9673c','#696969'];
@@ -1018,6 +1022,9 @@ if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name
 // 競馬(f)とパチ(g)は、同じ画面の中身だけを入れ替える
 const go=t=>{document.body.dataset.tab=t==='g'?'f':t;if(t==='f'||t==='g'){fk=t==='g'?1:0;fcop='';fdraw()}else if(t==='k')kdraw();else if(t==='s')sCald();else pCald();for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');document.querySelector('h1').textContent=$('tabs').querySelector(`[data-t=${t}]`).textContent;try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+// カレンダー(とグラフ)以外を横になぞると、隣の画面に切り替わる。端の画面では止まる
+swipe(document.querySelector('main'),n=>{const a=[...$('tabs').children],b=a[a.findIndex(x=>x.hasAttribute('aria-current'))+n];if(!b)return false;go(b.dataset.t)},document,
+  e=>!!e.target.closest?.('dialog,input,textarea,#toast,#kview,#funView,.cview')||(window.visualViewport?.scale||1)>1.01);
 // ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
 const CK='subsc.gcal',seen=()=>{try{return JSON.parse(store?.getItem(CK))||{}}catch{return{}}};
 const ymd=d=>iso(d).replace(/-/g,''),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
