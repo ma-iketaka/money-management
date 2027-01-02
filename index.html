@@ -87,11 +87,6 @@ input:not([type=radio]),select,textarea{height:44px;font-size:16px}textarea{heig
 .tr{color:var(--claret);font-weight:700}.n .tr{display:inline-block}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.hd h2{margin:0}
 .sm{min-height:40px;padding:4px 12px;font-size:14px;flex:none}
-#clist{list-style:none;margin:4px 0 0;padding:0}
-#clist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;border-bottom:1px solid var(--line);line-height:1.25;overflow-wrap:anywhere}
-#clist small{display:block}
-#clist a{display:grid;place-items:center;text-decoration:none}
-#cdlg p{margin:6px 0 0;font-size:14px}
 /* カテゴリの色(--k)は、登録ごとに画面を作るときに入れる */
 .n[class*=" k"]{border-inline-start:5px solid var(--k);padding-inline-start:8px}
 .kc{display:inline-block;padding:0 6px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-size:12px;font-weight:500}
@@ -172,7 +167,7 @@ html{overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px
 .ed .fr .seg.seg{margin:5px 0 5px 10px;padding:0!important}#sug button{border:0!important;background:var(--soft)!important}
 .kh select,.hd h2{font-size:13px!important}
 /* 下へなぞって閉じられる印。高さは変えない */
-.eh::before,:is(#idlg,#cdlg) .sheet::before{content:"";position:absolute;top:4px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--ink);opacity:.25}:is(#idlg,#cdlg) .sheet{position:relative}dialog{overflow:hidden}
+.eh::before,#idlg .sheet::before{content:"";position:absolute;top:4px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--ink);opacity:.25}#idlg .sheet{position:relative}dialog{overflow:hidden}
 /* 娯楽のタブ。マスには収支を1つだけ出す */
 #funCal .d,#sCal .d,#pCal .d{grid-template-rows:12px 20px;align-content:start}:is(#funCal,#sCal,#pCal) i{align-self:center;font-weight:700}:is(#funS,#funCal,#funYr) .pl{color:light-dark(#00687a,#8fe0ef)}:is(#funS,#funCal,#funYr) .mi{color:light-dark(#b3123f,#ff9db8)}
 /* 入力する画面。「アカウント台帳」と同じ作りで、まとまりごとの白い枠に、項目名を左、入力を右に置く。キャンセルと保存は上に残す */
@@ -190,7 +185,7 @@ html{overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px
 .ed .note{margin:-6px 0 12px 12px;font-size:11px;color:var(--sub)}.note small{font-size:11px}.note:not([role]):has(>small:empty),.note[role]:has(>small:empty){display:none}
 .ed :is(.dl,.lk){display:block;width:100%;min-height:40px;padding:4px;border:0;font-size:12px}.ed .dl{color:var(--claret)}
 /* カレンダーを横になぞると月が変わる */
-#has:not([hidden]),#ps{display:contents}body main{padding-top:0}.lh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-top:10px}.lh h2{margin:0;font-size:13px}.lh small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}.cfix .kh>.btn:last-child{margin-inline-start:auto}
+#has:not([hidden]),#ps{display:contents}body main{padding-top:0}.lh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-top:10px}.lh h2{margin:0;font-size:13px}.lh small{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}.kh #ppst{margin-inline-start:auto}
 :is(#kfix,#funFix,.cfix){overflow-x:clip}:is(#kview,#funView,.cview){touch-action:pan-y;-webkit-user-select:none;user-select:none}
 :is(#kview,#funView,.cview).go{transition:transform .18s ease-out}
 :is(#kr,#funR){display:block;margin-top:2px}:is(#klist,#funList) h3.m{margin:12px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line)}
@@ -251,12 +246,23 @@ html{overscroll-behavior-y:none;scroll-padding:calc(var(--hh,0px) + var(--fh,0px
 /* iPhoneのホーム画面アプリは、ページが画面より短いと下に固定した物がずれることがあるので、いつも画面より少し長くしておく */
 body{box-sizing:border-box;min-height:calc(100vh + env(safe-area-inset-top,0px) + 1px);min-height:calc(100lvh + env(safe-area-inset-top,0px) + 1px);overflow-x:clip;touch-action:pan-y pinch-zoom}
 main.go{transition:transform .18s ease-out}
+/* 行の中の重なり順を、上に固定したカレンダーより前に出さない */
+#plist{isolation:isolate}
+/* ポイントのカレンダー。期限の日はサービスの色の枠にし、30日以内に切れるものがあれば、次の期限まで下に線を引く */
+#pCal .d{position:relative}#pCal .ex{grid-template-rows:12px 10px 11px;padding-inline-end:4px;background:color-mix(in srgb,var(--k) 24%,var(--bg));box-shadow:inset 0 0 0 2px var(--k)}#pCal .ex.old{opacity:.65}
+#pCal em{font-style:normal;font-size:8px;line-height:10px;text-align:start;overflow:hidden;white-space:nowrap;padding-inline-start:2px}#pCal .ex i{grid-row:3;line-height:10px}
+#pCal u{position:absolute;inset-inline:0;bottom:3px;height:3px;background:var(--k)}#pCal .ex b{padding-inline-start:3px}
+#pT button{padding:4px 0 4px 8px;border:0;background:none;color:var(--claret);font:inherit;font-weight:700;cursor:pointer}
+/* サブスクのカレンダー。1件の日は名前、2件以上は件数を出す。左の細い帯はカテゴリの色 */
+#sCal .d{position:relative}#sCal .ex{grid-template-rows:12px 10px 11px;padding-inline-end:3px}#sCal .ex b{padding-inline-start:5px}#sCal .ex i{grid-row:3;line-height:11px}
+#sCal .ex::before{content:"";position:absolute;inset:3px auto 3px 2px;width:3px;border-radius:2px;background:var(--k)}
+#sCal em{font-style:normal;font-size:8px;line-height:10px;text-align:start;overflow:hidden;white-space:nowrap;padding-inline-start:5px}
 </style></head><body>
 <header><h1>マネーマネジメント</h1><button id="oset" aria-haspopup="dialog">設定</button><div class="sum sx" id="ssum"><p><small>1か月</small><b id="month">–</b></p><p><small>1年</small><b id="year">–</b></p><p><small>登録</small><b id="count">–</b></p></div><div class="sum px" id="psum"><p><small>合計(円換算)</small><b id="pt1">–</b></p><p><small>30日以内の期限</small><b id="pt2">–</b></p><p><small>登録</small><b id="pt3">–</b></p></div><div class="sum kx" id="ksum"><p><small>収入</small><b id="kin">–</b></p><p><small>支出</small><b id="kout">–</b></p><p><small>合計</small><b id="kdiff">–</b></p></div><div class="sum fx" id="funSum"><p><small>投資</small><b id="funIn">–</b></p><p><small>回収</small><b id="funOut">–</b></p><p><small>収支</small><b id="funDiff">–</b></p></div></header>
 <main>
 <p id="msg" role="status">読み込んでいます…</p>
 <section id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
-<section class="sx" id="has" hidden><div class="cfix"><div class="kh"><button class="btn sm" id="sPrev" aria-label="前の月">‹</button><select id="sM" aria-label="カレンダーに表示する月"></select><button class="btn sm" id="sNext" aria-label="次の月">›</button><button class="btn sm" id="sNow" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="cal" aria-label="Googleカレンダーに登録">Google登録</button></div><div class="cview" id="sView"><div id="sCal" role="group" aria-label="日ごとの支払い"></div></div></div><div class="lh"><h2 id="lh">更新日が近い順</h2><small id="sT"></small></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p><div class="sset"><button class="btn sm" id="scat">カテゴリを編集</button><button class="btn sm" id="spay">カテゴリ2を編集</button></div></section>
+<section class="sx" id="has" hidden><div class="cfix"><div class="kh"><button class="btn sm" id="sPrev" aria-label="前の月">‹</button><select id="sM" aria-label="カレンダーに表示する月"></select><button class="btn sm" id="sNext" aria-label="次の月">›</button><button class="btn sm" id="sNow" aria-label="今月に戻る" hidden>今月</button></div><div class="cview" id="sView"><div id="sCal" role="group" aria-label="日ごとの支払い"></div></div></div><div class="lh"><h2 id="lh">更新日が近い順</h2><small id="sT"></small></div><ul id="list"></ul><p><small>年払いは12で割って月の合計に入れ、更新日は過ぎると次の回へ進みます。支払終了日を過ぎた登録は、自動で一覧から削除します。カード番号やパスワードは登録しないでください。</small></p><div class="sset"><button class="btn sm" id="scat">カテゴリを編集</button><button class="btn sm" id="spay">カテゴリ2を編集</button></div></section>
 <section class="sx" id="empty" hidden><strong>まだ何も登録されていません</strong><p>右下の＋から、契約中のサブスクを1件ずつ登録してください。カード番号やパスワードは入れないでください。</p></section>
 <section class="kx" id="ks" hidden><div id="kfix"><div class="kh"><button class="btn sm" id="kprev" aria-label="前の月">‹</button><select id="km" aria-label="表示する月"></select><button class="btn sm" id="knext" aria-label="次の月">›</button><button class="btn sm" id="ktd" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="kreg" aria-label="毎月の自動記録">毎月</button></div>
 <div id="kview"><div id="kcal" role="group" aria-label="日ごとの収入と支出"></div>
@@ -269,12 +275,12 @@ main.go{transition:transform .18s ease-out}
 <div id="funView"><div id="funCal" role="group" aria-label="日ごとの収支"></div><div id="funYr" role="group" aria-label="月ごとの収支" hidden></div><div id="funG" hidden></div></div>
 <div class="kb"><div class="seg"><label><input type="radio" name="funT" id="funTM" checked>月間</label><label><input type="radio" name="funT" id="funTY">年間</label></div><div class="seg"><label><input type="radio" name="funV" id="funVL" checked>明細</label><label><input type="radio" name="funV" id="funVC">集計</label></div></div></div>
 <p id="funEr" class="err" hidden>娯楽のデータを読み込めませんでした。データはそのまま残してあります。</p><small id="funR"></small><ul id="funList"></ul><p id="funNo" hidden></p><div class="sset"><button class="btn sm" id="funEp">競馬場を編集</button><button class="btn sm" id="funEs">店名を編集</button><button class="btn sm" id="funEm">機種名を編集</button></div></section>
-<section class="px" id="ps"><div class="cfix"><div class="kh"><button class="btn sm" id="pPrev" aria-label="前の月">‹</button><select id="pM" aria-label="カレンダーに表示する月"></select><button class="btn sm" id="pNext" aria-label="次の月">›</button><button class="btn sm" id="pNow" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="ppst">貼り付け</button></div><div class="cview" id="pView"><div id="pCal" role="group" aria-label="日ごとのポイントの期限"></div></div></div><div class="lh"><h2 id="ph">期限が近い順</h2><small id="pT"></small></div><p id="perr0" class="err" hidden>ポイントのデータを読み込めませんでした。データはそのまま残してあります。</p><ul id="plist"></ul><p><small>残高と期限は自分で入れたものです。線でつながっているサービスは、上のポイントとつながっています。会員番号やパスワードは登録しないでください。</small></p></section>
+<section class="px" id="ps"><div class="cfix"><div class="kh"><button class="btn sm" id="pPrev" aria-label="前の月">‹</button><select id="pM" aria-label="カレンダーに表示する月"></select><button class="btn sm" id="pNext" aria-label="次の月">›</button><button class="btn sm" id="pNow" aria-label="今月に戻る" hidden>今月</button><button class="btn sm" id="ppst">貼り付け</button></div><div class="cview" id="pView"><div id="pCal" role="group" aria-label="日ごとのポイントの期限"></div></div></div><div class="lh"><h2 id="ph">期限が近い順</h2><small id="pT"></small></div><p id="perr0" class="err" hidden>ポイントのデータを読み込めませんでした。データはそのまま残してあります。</p><ul id="plist"></ul><p><small>残高と期限は自分で入れたものです。カレンダーの色の枠が期限の日、色の線は次の期限までの日数です(30日以内のもの)。線でつながっているサービスは、上のポイントとつながっています。会員番号やパスワードは登録しないでください。</small></p></section>
 </main>
 <button class="btn main fab sx" id="add" aria-label="サブスクを登録" disabled hidden></button>
 <button class="btn main fab fx" id="funAdd" aria-label="娯楽の収支を記録する"></button><button class="btn main fab kx" id="kadd" aria-label="記録する" hidden></button>
 <button class="btn main fab px" id="padd" aria-label="ポイントを追加" hidden></button>
-<nav id="tabs" aria-label="画面の切り替え"><button data-t="k">家計</button><button data-t="f">競馬</button><button data-t="g">パチ</button><button data-t="s">サブスク</button><button data-t="p">ポイント</button></nav>
+<nav id="tabs" aria-label="画面の切り替え"><button data-t="k">家計</button><button data-t="f">競馬</button><button data-t="g">パチンコ</button><button data-t="s">サブスク</button><button data-t="p">ポイント</button></nav>
 <dialog id="funDlg" class="ed" aria-labelledby="funH"><div class="sheet"><form id="funF" novalidate><div class="eh"><div><button type="button" class="btn" id="funCancel">キャンセル</button><h2 id="funH" tabindex="-1">収支を記録する</h2><button class="btn main">保存</button></div><p id="funErr" class="err" role="alert" hidden></p></div>
 <div class="card">
 <fieldset class="fr"><legend>種類</legend><div class="seg"><label><input type="radio" name="funK" id="funK0" checked>競馬</label><label><input type="radio" name="funK" id="funK1">パチンコ</label></div></fieldset>
@@ -303,7 +309,7 @@ main.go{transition:transform .18s ease-out}
 </form></div></dialog>
 <dialog id="odlg" class="ed" aria-labelledby="ot"><div class="sheet"><div class="eh"><div><button class="btn" id="ocl">閉じる</button><h2 id="ot" tabindex="-1">設定</h2></div></div>
 <div class="card"><div class="fr"><label for="ksd">月の始まり</label><select id="ksd"></select></div></div><p class="note" id="onote"></p>
-<div class="card" id="bk"><div class="fr"><span>バックアップ</span><div><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div></div></div><p class="note">家計・競馬・パチ・サブスク・ポイントの全部を、1つのファイルに残せます。アイコンを消すと登録も消えます。<br><span id="last"></span></p></div></dialog>
+<div class="card" id="bk"><div class="fr"><span>バックアップ</span><div><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div></div></div><p class="note">家計・競馬・パチンコ・サブスク・ポイントの全部を、1つのファイルに残せます。アイコンを消すと登録も消えます。<br><span id="last"></span></p></div></dialog>
 <dialog id="rdlg" class="ed" aria-labelledby="rt"><div class="sheet"><div class="eh"><div><button class="btn" id="rcl">閉じる</button><h2 id="rt" tabindex="-1">毎月の自動記録</h2></div></div>
 <div class="card"><ul id="rlist"></ul></div><p class="note">押すと、内容を変えられます。1年先までの分が「予定」として家計簿に入ります。終わる日を過ぎたものは、この一覧から自動で消えます(記録は残ります)。</p><div class="fl"><button class="btn main fab" id="radd" aria-label="毎月の自動記録を追加"></button></div></div></dialog>
 <dialog id="pdlg" class="ed" aria-labelledby="pt"><div class="sheet"><form id="pf" novalidate><div class="eh"><div><button type="button" class="btn" id="pcancel">キャンセル</button><h2 id="pt" tabindex="-1">ポイントを追加</h2><button class="btn main">保存</button></div><p id="perr" class="err" role="alert" hidden></p></div>
@@ -377,9 +383,6 @@ main.go{transition:transform .18s ease-out}
 <label for="txt">または、中身の文字を貼り付ける</label><textarea id="txt" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn main wide" id="chk">貼り付けた内容を確認</button></div>
 <div id="i2" hidden><p id="isum"></p><ul id="ilist"></ul><button class="btn main wide" id="iadd">今の登録に追加する</button><button class="btn wide" id="irep">今の登録を消して入れ替える</button></div>
 <p id="ierr" class="err" role="alert" hidden></p><button class="btn wide" id="icl">キャンセル</button></div></dialog>
-<dialog id="cdlg" aria-labelledby="ct"><div class="sheet"><h2 id="ct">Googleカレンダーに登録</h2>
-<p>「追加」を押すとGoogleカレンダーの画面が開きます。内容を見て保存してください。お知らせの時期は、その画面で変えられます。</p>
-<ul id="clist"></ul><button class="btn wide" id="ccl">閉じる</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button class="btn" id="undo">元に戻す</button></div>
 <dialog id="dlg" class="ed" aria-labelledby="dt"><div class="sheet"><form id="f" novalidate><div class="eh"><div><button type="button" class="btn" id="cancel">キャンセル</button><h2 id="dt" tabindex="-1">サブスクを登録</h2><button class="btn main" id="save">保存</button></div><p id="err" class="err" role="alert" hidden></p></div>
 <div class="card">
@@ -615,7 +618,7 @@ const kof=d=>{const[y,m,g]=d.split('-').map(Number),n=new Date(y,m-1-(g<K.start?
 const kper=q=>{const d=x=>x+'-'+String(K.start).padStart(2,'0');return[d(q),iso(mv(parse(d(kmv(q,1))),-1))]};
 // カレンダーのマス。put(日付) が、その日に出す {t:文字, c:色, a:読み上げ} か空を返す
 const cgrid=(e,q,put)=>{const[a,b]=kper(q),td=iso(today());let n=(parse(a).getDay()+6)%7,o=[...'月火水木金土日'].map(w=>`<span class="w ${w==='土'?'s':w==='日'?'h':''}">${w}</span>`).join('')+'<span></span>'.repeat(n);
-  for(let d=parse(a),i=iso(d);i<=b;d=mv(d,1),i=iso(d),n++){const v=put(i),el=v?'button':'div';o+=`<${el} data-d="${i}" class="d${i===td?' t':''}" ${v?'type="button"':'role="img"'} aria-label="${md(i)} ${WD[d.getDay()]}曜日${v?' '+v.a:''}"><b class="${hd(d)||!d.getDay()?'h':d.getDay()===6?'s':''}">${i===a||d.getDate()===1?md(i):d.getDate()}</b>${v?`<i class="${v.c||''}" `+cs(v.t):''}</${el}>`}
+  for(let d=parse(a),i=iso(d);i<=b;d=mv(d,1),i=iso(d),n++){const v=put(i),on=v&&!v.off,el=on?'button':'div';o+=`<${el} data-d="${i}" class="d${i===td?' t':''}${v&&v.k?' '+v.k:''}" ${v&&v.s?`style="${v.s}" `:''}${on?'type="button"':'role="img"'} aria-label="${md(i)} ${WD[d.getDay()]}曜日${v?' '+v.a:''}"><b class="${hd(d)||!d.getDay()?'h':d.getDay()===6?'s':''}">${i===a||d.getDate()===1?md(i):d.getDate()}</b>${v?(v.h||'')+(v.t?`<i class="${v.c||''}" `+cs(v.t):''):''}</${el}>`}
   e.innerHTML=o+'<span></span>'.repeat((7-n%7)%7)};
 const kmv=(q,n)=>{const[y,m]=q.split('-').map(Number);return iso(new Date(y,m-1+n,1)).slice(0,7)};
 const md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
@@ -684,7 +687,7 @@ $('kvM').onchange=$('kvY').onchange=$('kvL').onchange=$('kvC').onchange=()=>{$('
 const kcs=v=>{const y=$('k1').checked?1:0;$('kc').innerHTML='<option value="">選んでください</option>'+K.cats.filter(c=>c.type===y).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('kc').value=v||''};
 $('k0').onchange=$('k1').onchange=()=>kcs();
 const kopen=x=>{kedit=x?x.id:null;$('k1').checked=!!x&&x.type===1;$('k0').checked=!$('k1').checked;kcs(x?.cat);$('kam').value=x?x.amount:'';$('kd').value=x?x.date:iso(today());$('kme').value=x?x.memo:'';
-  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;const q=x&&kcut(x.memo);$('kym0').hidden=!q;if(q)$('kym0').textContent='内容の「年月」をまとめて消す('+ksame(K,q).length+'件)';$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();x?$('kt').focus():$('kam').focus();$('kdlg').firstElementChild.scrollTop=0};
+  $('kt').textContent=x?'記録を編集':'記録する';$('kdel').hidden=!x;$('kerr').hidden=true;const g=x&&K.reg.some(r=>r.id===x.rg);$('kau').hidden=!g;$('krep').hidden=!x;const q=x&&kcut(x.memo);$('kym0').hidden=!q;if(q)$('kym0').textContent='内容の「年月」をまとめて消す('+ksame(K,q).length+'件)';$('krep').textContent=g?'自動記録の設定を開く':'毎月の自動記録にする';$('toast').hidden=true;$('kdlg').showModal();$('kt').focus();$('kdlg').firstElementChild.scrollTop=0};
 const kfail=(t,e)=>{$('kerr').textContent=t;$('kerr').hidden=false;e&&e.focus()};
 $('kadd').onclick=()=>kopen();$('kcancel').onclick=()=>$('kdlg').close();
 $('klist').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.c){const k=b.dataset.c,t=b.getBoundingClientRect().top;kcop=kcop===k?'':k;kps=kcop?k.slice(2)||'-':'';if(kcop)$('kp'+k[0]).checked=true;kdraw(); // 上の明細が閉じても、押した行の位置が動かないようにする
@@ -799,10 +802,10 @@ const cdel=(c,to,n)=>{try{const u=G.del(c,to||c);$('cedlg').close();$('gdlg').cl
   const o=new ResizeObserver(m);for(const e of [h,...fs])o.observe(e,{box:'border-box'});for(const e of ['resize','pageshow','scroll'])addEventListener(e,m,{passive:true});m()}
 const ktop=()=>scrollTo(0,0);for(const i of ['km','kvL','kvC','kvM','kvY'])$(i).addEventListener('change',ktop);for(const i of ['ktd','kprev','knext'])$(i).addEventListener('click',ktop);
 // ---- サブスクとポイントのカレンダー。q は s:サブスク p:ポイント。mk(月) が、日ごとの金額と行の番号 {日付:{n,ids}} を返す ----
-const mcal=(q,mk,lohi,list,what,line)=>{const e=i=>$(q+i),cur=()=>kof(iso(today()));let L=['',''];
+const mcal=(q,mk,lohi,list,what,line,cell=(i,v)=>v&&{t:cy(v.n),a:what+yen(v.n)})=>{const e=i=>$(q+i),cur=()=>kof(iso(today()));let L=['',''];
   const draw=()=>{const m=kym=kym||cur();let[lo,hi]=L=lohi(cur());if(m<lo)lo=m;if(m>hi)hi=m;let o='';for(let x=lo;x<=hi;x=kmv(x,1))o+=`<option value="${x}">${x.slice(0,4)}年${+x.slice(5)}月</option>`;e('M').innerHTML=o;e('M').value=m;e('Prev').disabled=m<=L[0];e('Next').disabled=m>=L[1];e('Now').hidden=m===cur();
-    const g=mk(m);cgrid(e('Cal'),m,i=>g[i]&&{t:cy(g[i].n),a:what+yen(g[i].n)});
-    e('T').textContent=line(m,Object.values(g))};
+    const g=mk(m);cgrid(e('Cal'),m,i=>cell(i,g[i]));
+    e('T').innerHTML=line(m,Object.values(g))};
   const step=n=>{if(n<0?kym>L[0]:kym<L[1])kym=kmv(kym,n);draw()},top=()=>scrollTo(0,0);
   e('Prev').onclick=()=>{step(-1);top()};e('Next').onclick=()=>{step(1);top()};e('Now').onclick=()=>{kym=cur();draw();top();e('Next').focus({preventScroll:true})};e('M').onchange=()=>{kym=e('M').value;draw();top()};
   swipe(e('View'),step);
@@ -816,8 +819,19 @@ const pdays=m=>{const g={},[lo,hi]=kper(m);for(const x of P)if(x.bal&&x.exp>=lo&
 // 月の名前。始まりが1日でなければ、間違えないように期間で出す
 const mlab=m=>K.start===1?+m.slice(5)+'月':kper(m).map(md).join('〜');
 const msum=l=>l.reduce((n,v)=>n+v.n,0),mcnt=l=>l.reduce((n,v)=>n+v.ids.length,0);
-const sCald=mcal('s',sdays,c=>{const a=items.map(s=>kof(s.date)).concat(c).sort()[0],b=kmv(c,-12);return[a<b?b:a,kmv(c,12)]},'list','支払い',(m,l)=>mlab(m)+'の支払い '+mcnt(l)+'件・'+yen(msum(l)));
-const pCald=mcal('p',pdays,c=>{const a=P.filter(x=>x.bal&&x.exp).map(x=>kof(x.exp)).concat(c,kmv(c,12)).sort();return[a[0]<kmv(c,-12)?kmv(c,-12):a[0],a[a.length-1]>kmv(c,60)?kmv(c,60):a[a.length-1]]},'plist','期限が切れるポイント',(m,l)=>{if(l.length)return mlab(m)+'の期限 '+mcnt(l)+'件・'+yen(msum(l));const x=P.filter(y=>y.bal&&y.exp>=iso(today())).map(y=>y.exp).sort()[0];return mlab(m)+'の期限 なし'+(x?'(次は'+(x.slice(0,4)===iso(today()).slice(0,4)?'':x.slice(0,4)+'/')+md(x)+')':'')});
+const sCald=mcal('s',sdays,c=>{const a=items.map(s=>kof(s.date)).concat(c).sort()[0],b=kmv(c,-12);return[a<b?b:a,kmv(c,12)]},'list','支払い',(m,l)=>mlab(m)+'の支払い '+mcnt(l)+'件・'+yen(msum(l)),
+  (i,v)=>{if(!v)return;const l=v.ids.map(q=>items.find(x=>x.id===q)),c=[...new Set(l.map(x=>scol(x.cat||'その他')))].slice(0,4),w=100/c.length;
+    return{k:'ex',s:'--k:'+(c.length>1?`linear-gradient(${c.map((x,n)=>`${x} ${n*w}% ${(n+1)*w}%`).join(',')})`:c[0]),h:`<em>${l.length>1?l.length+'件':esc(l[0].name)}</em>`,t:cy(v.n),a:'支払い'+yen(v.n)+' '+l.map(x=>esc(x.name)).join('、')}});
+// これから切れるポイントを近い順に。色は、つながっている一番上のサービスの色
+const pnext=()=>P.filter(x=>x.bal&&x.exp>=iso(today())).sort((a,b)=>a.exp<b.exp?-1:a.exp>b.exp?1:0);
+const pcol=x=>{for(let q=x;q;q=P.find(y=>y.id===q.par))if(q.col)return q.col;return'#7a7a7a'};
+const pshort=x=>x.name.replace(/期間限定/g,'限定').replace(/ポイント|\s/g,'')||x.name;
+const pCald=mcal('p',pdays,c=>{const a=P.filter(x=>x.bal&&x.exp).map(x=>kof(x.exp)).concat(c,kmv(c,12)).sort();return[a[0]<kmv(c,-12)?kmv(c,-12):a[0],a[a.length-1]>kmv(c,60)?kmv(c,60):a[a.length-1]]},'plist','期限が切れるポイント',(m,l)=>{if(l.length)return mlab(m)+'の期限 '+mcnt(l)+'件・'+yen(msum(l));const x=pnext()[0];return mlab(m)+'の期限 なし'+(x?`<button type="button" data-id="${esc(x.id)}">次は${x.exp.slice(0,4)===iso(today()).slice(0,4)?'':x.exp.slice(0,4)+'/'}${md(x.exp)} ${esc(pshort(x))} ›</button>`:'')},
+  (i,v)=>{const td=iso(today()),e=iso(mv(today(),30)),n=i>=td&&pnext().find(x=>x.exp<=e&&i<=x.exp);
+    if(!v)return n&&{off:1,h:`<u style="--k:${pcol(n)}"></u>`,a:esc(pshort(n))+'の期限まで'};const l=v.ids.map(q=>P.find(x=>x.id===q)),x=l[0];
+    return{k:'ex'+(i<td?' old':''),s:'--k:'+pcol(x),h:`<em>${l.length>1?l.length+'件':esc(pshort(x))}</em>`,t:l.length>1?cy(v.n)+'円':cy(x.bal)+'P',a:'期限 '+l.map(x=>esc(x.name)+' '+cy(x.bal)+'P').join('、')}});
+// 「次は…」を押すと、その月に移って、その行まで動く
+$('pT').onclick=e=>{const b=e.target.closest('button'),x=b&&P.find(y=>y.id===b.dataset.id);if(!x)return;kym=kof(x.exp);pCald();const r=[...$('plist').querySelectorAll('[data-id]')].find(y=>y.dataset.id===x.id);if(r)khit('',$('plist'),[r.closest('.row')])};
 // ---- 娯楽(競馬・パチンコの収支。fun.v1 に保存)。k は 0:競馬 1:パチンコ、a は投資、b は回収。pl:競馬場 sh:店名 mc:機種名 は一覧の番号で持つ ----
 const FT='fun.v1',FK=[['競馬','#2e7d32'],['パチンコ','#c2410c']],FL=[['pl','競馬場','funP'],['sh','店名','funS1'],['mc','機種名','funQ']],
   // 最初から入れておく名前。画面の「編集」で、足したり直したりできる
@@ -879,7 +893,7 @@ const fopt=(t,e,v)=>{$(e).innerHTML='<option value="">未設定</option>'+F[t].m
 for(const[t,,e]of FL)$(e).onchange=()=>{const v=$(e).value;if(v!=='+'){$(e).dataset.was=v;return}$(e).value=$(e).dataset.was;G=GF[t];copen();cback=i=>fopt(t,e,i)};
 const fkind=()=>{const k=$('funK1').checked;$('funPb').hidden=k;$('funSb').hidden=$('funQb').hidden=!k};$('funK0').onchange=$('funK1').onchange=fkind;
 const funopen=x=>{fed=x?x.id:null;$((x?x.k:fk)?'funK1':'funK0').checked=true;fkind();for(const[t,,e]of FL)fopt(t,e,x&&x[t]);$('funA').value=x?x.a:'';$('funB').value=x?x.b:'';$('funD').value=x?x.date:iso(today());$('funN').value=x?x.memo:'';
-  $('funH').textContent=x?'収支を編集':'収支を記録する';$('funDel').hidden=!x;$('funErr').hidden=true;$('toast').hidden=true;$('funDlg').showModal();x?$('funH').focus():$('funA').focus();$('funDlg').firstElementChild.scrollTop=0};
+  $('funH').textContent=x?'収支を編集':'収支を記録する';$('funDel').hidden=!x;$('funErr').hidden=true;$('toast').hidden=true;$('funDlg').showModal();$('funH').focus();$('funDlg').firstElementChild.scrollTop=0};
 $('funAdd').onclick=()=>funopen();$('funCancel').onclick=()=>$('funDlg').close();
 $('funList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){const k=b.dataset.c;fcop=fcop===k?'':k;fdraw();[...$('funList').querySelectorAll('[data-c]')].find(y=>y.dataset.c===k)?.focus({preventScroll:true});return}const x=F.items.find(y=>y.id===b.dataset.id);if(x)funopen(x)};
 const ffl=(t,e)=>{$('funErr').textContent=t;$('funErr').hidden=false;e?.focus()};
@@ -919,7 +933,7 @@ const phint=()=>{const x=P.find(y=>y.id===$('ppa').value);$('pbh').firstChild.te
 const popen=x=>{pid=x?x.id:null;const no=new Set(x?[x.id]:[]);for(let n=-1;n!==no.size;){n=no.size;for(const y of P)if(no.has(y.par))no.add(y.id)}
   $('ppa').innerHTML='<option value="">なし</option>'+P.filter(y=>!no.has(y.id)).map(y=>`<option value="${esc(y.id)}">${esc(y.name)}</option>`).join('');
   $('pnm').value=x?x.name:'';$('ppa').value=x?x.par:'';$('pba').value=x&&x.bal!==null?x.bal:'';$('pex').value=x?x.exp:'';$('prt').value=x?x.rate:1;$('pur').value=x?x.url:'';phint();
-  $('pt').textContent=x?'ポイントを編集':'ポイントを追加';$('pdel').hidden=!x;$('perr').hidden=true;$('toast').hidden=true;$('pdlg').showModal();x?$('pt').focus():$('pnm').focus();$('pdlg').firstElementChild.scrollTop=0};
+  $('pt').textContent=x?'ポイントを編集':'ポイントを追加';$('pdel').hidden=!x;$('perr').hidden=true;$('toast').hidden=true;$('pdlg').showModal();$('pt').focus();$('pdlg').firstElementChild.scrollTop=0};
 const pfail=(t,e)=>{$('perr').textContent=t;$('perr').hidden=false;e?.focus()};
 $('ppa').onchange=phint;$('padd').onclick=()=>popen();$('pcancel').onclick=()=>$('pdlg').close();
 $('plist').onclick=e=>{const b=e.target.closest('button'),x=b&&P.find(y=>y.id===b.dataset.id);if(x)popen(x)};
@@ -1019,31 +1033,12 @@ for(const d of document.querySelectorAll('dialog')){const form=!!d.querySelector
   if(d.id!=='ydlg'&&d.id!=='bdlg')pull(d,()=>form&&fv(d)!==was,shut)}
 // 入力の文字が小さいと、iPhoneは入力のたびに画面を拡大するので止める(指で広げる拡大はできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
-// 競馬(f)とパチ(g)は、同じ画面の中身だけを入れ替える
+// 競馬(f)とパチンコ(g)は、同じ画面の中身だけを入れ替える
 const go=t=>{document.body.dataset.tab=t==='g'?'f':t;if(t==='f'||t==='g'){fk=t==='g'?1:0;fcop='';fdraw()}else if(t==='k')kdraw();else if(t==='s')sCald();else pCald();for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');document.querySelector('h1').textContent=$('tabs').querySelector(`[data-t=${t}]`).textContent;try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 // カレンダー(とグラフ)以外を横になぞると、隣の画面に切り替わる。端の画面では止まる
 swipe(document.querySelector('main'),n=>{const a=[...$('tabs').children],b=a[a.findIndex(x=>x.hasAttribute('aria-current'))+n];if(!b)return false;go(b.dataset.t)},document,
   e=>!!e.target.closest?.('dialog,input,textarea,#toast,#kview,#funView,.cview')||(window.visualViewport?.scale||1)>1.01);
-// ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
-const CK='subsc.gcal',seen=()=>{try{return JSON.parse(store?.getItem(CK))||{}}catch{return{}}};
-const ymd=d=>iso(d).replace(/-/g,''),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
-// 29〜31日の契約は、その日がない月では月末になるようにする
-const rule=s=>{const d=parse(s.date),g=d.getDate();
-  if(s.cycle===12)return'FREQ=YEARLY'+(d.getMonth()===1&&g===29?';BYMONTH=2;BYMONTHDAY=-1':'');
-  return'FREQ=MONTHLY'+(g===31?';BYMONTHDAY=-1':g>28?';BYMONTHDAY='+[28,29,30].filter(x=>x<=g).join()+';BYSETPOS=-1':'')};
-const gurl=(t,d,s,rr)=>{const q={action:'TEMPLATE',text:t,dates:ymd(d)+'/'+ymd(plus(d,1))};if(s.url)q.details='解約ページ: '+s.url;if(rr)q.recur='RRULE:'+rr;
-  return'https://calendar.google.com/calendar/render?'+Object.entries(q).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')};
-const plans=()=>items.flatMap(s=>{const d=next(s.date,s.cycle),o=[];
-  if(!s.end||iso(d)<=s.end)o.push({k:s.id,s,d,t:s.name+' 更新 '+yen(s.price),w:s.cycle===12?'から毎年':'から毎月',rr:rule(s)+(s.end?';UNTIL='+s.end.replace(/-/g,''):'')});
-  if(s.end&&!over(s))o.push({k:s.id+'-e',s,d:parse(s.end),t:s.name+' 支払終了日',w:'の1回だけ'});return o}).sort((a,b)=>a.d-b.d);
-const psig=x=>[x.t,x.w,x.rr?x.s.date+(x.s.end?'~'+x.s.end:''):x.s.end].join('|');
-const cdraw=()=>{const k=seen();$('clist').innerHTML=plans().map(x=>{const o=k[x.k],same=o===psig(x);
-  return`<li><span>${esc(x.t)}<small>${x.d.getFullYear()}/${x.d.getMonth()+1}/${x.d.getDate()}${x.w}</small>${same?'<small>前に「追加」を押しました</small>':o?'<small class="tr">内容が変わりました。前の予定は消してください</small>':''}</span><a class="btn sm ${same?'':'main'}" data-k="${esc(x.k)}" href="${esc(gurl(x.t,x.d,x.s,x.rr))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(x.t)}を追加">${same?'もう一度':'追加'}</a></li>`}).join('')};
-$('cal').onclick=()=>{cdraw();$('toast').hidden=true;$('cdlg').showModal();$('cdlg').firstElementChild.scrollTop=0};
-$('ccl').onclick=()=>$('cdlg').close();
-$('clist').onclick=e=>{const a=e.target.closest('a');if(!a)return;const l=plans(),k=seen(),n={};for(const x of l)if(k[x.k])n[x.k]=k[x.k];
-  const x=l.find(x=>x.k===a.dataset.k);if(x)n[x.k]=psig(x);try{store?.setItem(CK,JSON.stringify(n))}catch{}setTimeout(cdraw,300)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;kauto();kdraw();pdraw();if(!ready)return;try{sweep()}catch{}draw();bask()});
 const load=()=>{SC=scread();scdraw();PC=pcread();pcdraw();try{items=now();ready=true;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw();try{sweep()}catch{}}catch{ready=false;$('add').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
