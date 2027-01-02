@@ -1009,7 +1009,7 @@ for(const d of document.querySelectorAll('dialog')){const form=!!d.querySelector
   if(d.id!=='ydlg'&&d.id!=='bdlg')pull(d,()=>form&&fv(d)!==was,shut)}
 // 入力の文字が小さいと、iPhoneは入力のたびに画面を拡大するので止める(指で広げる拡大はできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
-const go=t=>{document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
+const go=t=>{document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');document.querySelector('h1').textContent=$('tabs').querySelector(`[data-t=${t}]`).textContent;try{store?.setItem('subsc.tab',t)}catch{}scrollTo(0,0)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 // ---- Googleカレンダー(内容を入れた登録画面を開く。保存は本人がGoogleの画面で行う) ----
 const CK='subsc.gcal',seen=()=>{try{return JSON.parse(store?.getItem(CK))||{}}catch{return{}}};
